@@ -40,6 +40,10 @@ window.LMS_EXISTING = [
       { id: "d9-demo-log-meeting",     kind: "lecture",  label: "Log a meeting",              href: "sims/acqui-demo-log-meeting.html",     thumb: "demo-log-meeting",     desc: "A guided run: log a meeting in Acqui Service." },
       { id: "d9-practice-log-meeting", kind: "practice", label: "Log a meeting by yourself",  href: "sims/acqui-practice-log-meeting.html", thumb: "practice-log-meeting", desc: "Do it yourself in the Acqui Service sim. Not graded." }
     ]},
+    { label: "Logging a transition call", items: [
+      { id: "d10-demo-transition",     kind: "lecture",  label: "Log a Transition call",             href: "sims/acqui-demo-transition.html",     desc: "A guided run: log a Transition call after the drawdown window in Acqui Service." },
+      { id: "d10-practice-transition", kind: "practice", label: "Log a Transition call by yourself", href: "sims/acqui-practice-transition.html", desc: "Do it yourself in the Acqui Service sim. Not graded." }
+    ]},
     { label: "Acqui Service exam", items: [
       { id: "exam-acqui-day9", kind: "exam", label: "Acqui Service Exam: Navigation, General Information and Leads", href: "sims/acqui-exam-day9.html", thumb: "exam-acqui-day9", desc: "22 situations in the Acqui Service sim: navigation, general information and leads. 45 minutes, 40 points." }
     ]}

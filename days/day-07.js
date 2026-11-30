@@ -11,7 +11,8 @@ LMS_DAY_DEFS[7] = {
     { id: "d9-practice-log-call",    group: "Add a Contact & Log a Call", openLabel: "Practice", label: "Add a contact and log a call by yourself",     href: "sims/acqui-practice-log-call.html" },
     { id: "d9-demo-log-meeting",     group: "Log a Meeting",              openLabel: "Demo",     label: "Log a meeting in Acqui Service",               href: "sims/acqui-demo-log-meeting.html" },
     { id: "d9-practice-log-meeting", group: "Log a Meeting",              openLabel: "Practice", label: "Log a meeting by yourself",                    href: "sims/acqui-practice-log-meeting.html" },
-    { id: "d10-demo-transition",     group: "Transition Call",            openLabel: "Demo",     label: "Log a Transition call through Acqui Service",  href: "sims/acqui-demo-transition.html" }
+    { id: "d10-demo-transition",     group: "Transition Call",            openLabel: "Demo",     label: "Log a Transition call through Acqui Service",  href: "sims/acqui-demo-transition.html" },
+    { id: "d10-practice-transition", group: "Transition Call",            openLabel: "Practice", label: "Log a Transition call by yourself",            href: "sims/acqui-practice-transition.html" }
   ],
   exams: [
     { id: "exam-acqui-day9", label: "Acqui Service Exam (Part 1): Navigation, General Information and Leads", href: "sims/acqui-exam-day9.html", minutes: 45, kind: "lms", passing: 75 }
