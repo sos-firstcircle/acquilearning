@@ -191,8 +191,8 @@ window.LMS_CONFIG = {
     /** The access list: { admins, learners, batches }, and which batch an email is in ("" for none). */
     roster, batchOf,
 
-    /** May the signed-in person retake exams? (their batch is listed in multiAttempt) */
-    canRetake(id){ const u = currentUser(); return !!u && ((C.multiAttempt || []).includes(batchOf(u.email)) || !!u.retake || (!!id && fromSims() && (C.generalRetake || []).includes(id) && LMS.hasAccess("general"))); },
+    /** May the signed-in person retake exams? (batch in multiAttempt, retake batch, or an admin: admins always can) */
+    canRetake(id){ const u = currentUser(); return !!u && ((C.multiAttempt || []).includes(batchOf(u.email)) || !!u.retake || window.LMS.isAdmin() || (!!id && fromSims() && (C.generalRetake || []).includes(id) && LMS.hasAccess("general"))); },
 
     /** Honor code (shared-login batches in C.honorCode): the exam intro shows a pledge and a name box; the name is saved with the result. */
     honorRequired(){ const u = currentUser(); return !!u && !u.code && (C.honorCode || []).includes(batchOf(u.email)) && !isPreview(); },   // not needed once the person signed in with their own code (their name is known)

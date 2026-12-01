@@ -119,7 +119,7 @@ function doPost(e) {
     if (req.action === "saveResult") {
       const rz = resetAt_(user.email);   // attempts from before an admin's reset don't count
       let simRetake = false;
-      if (!canRetake_(user.batch) && readRows_(GRADES_SHEET).some(function (r) { return String(r.Email).toLowerCase() === user.email && r["Exam ID"] === p.id && afterReset_(r, rz) && String(r.Details || "").indexOf(SIM_RETAKE_TAG) === -1; })) {
+      if (!canRetake_(user.batch) && !isAdmin_(user.email) && readRows_(GRADES_SHEET).some(function (r) { return String(r.Email).toLowerCase() === user.email && r["Exam ID"] === p.id && afterReset_(r, rz) && String(r.Details || "").indexOf(SIM_RETAKE_TAG) === -1; })) {
         if (p.sims && GENERAL_RETAKE.indexOf(p.id) !== -1 && hasGeneral_(user.email)) simRetake = true;   // only when taken from the Simulations page
         else return json_({ ok: false, error: "already-taken" });
       }
