@@ -143,12 +143,12 @@ function modelFromSheet(dir) {
     // a team lead shows on top of the team(s) they lead, not as a member anywhere
     const members = (byTeam[t.team] || []).filter(p => !leads[p.name.toLowerCase()]).sort((a, b) => (a.order || 9999) - (b.order || 9999) || a.name.localeCompare(b.name)).map(asCard);   // order set on Settings > Teams, then A to Z
     if (t.lead && !lp) t = { ...t, lead: "" };   // a Lead who was removed (not Active on the People tab) doesn't show
-    (rowsMap[t.row] = rowsMap[t.row] || []).push({ name: t.team, lead: t.lead ? [t.lead, (lp && lp.role) || "Team Leader", "", lp && dir.latest && lp.batch === dir.latest ? "new" : ""] : null, parent: t.parent, members });
+    (rowsMap[t.row] = rowsMap[t.row] || []).push({ name: t.team, order: t.order || 0, lead: t.lead ? [t.lead, (lp && lp.role) || "Team Leader", "", lp && dir.latest && lp.batch === dir.latest ? "new" : ""] : null, parent: t.parent, members });
   });
   const known = new Set(dir.teams.map(t => t.team));
   const loose = dir.people.filter(p => (!p.team || !known.has(p.team)) && !leads[p.name.toLowerCase()]);   // no team, or a team that isn't on the Teams tab
   if (loose.length) (rowsMap[2] = rowsMap[2] || []).push({ name: "No team", lead: null, parent: "", members: loose.sort((a, b) => a.name.localeCompare(b.name)).map(asCard) });
-  return Object.keys(rowsMap).map(Number).sort((a, b) => a - b).map(k => rowsMap[k].sort((a, b) => a.name === "No team" ? 1 : b.name === "No team" ? -1 : a.name.localeCompare(b.name)));
+  return Object.keys(rowsMap).map(Number).sort((a, b) => a - b).map(k => rowsMap[k].sort((a, b) => a.name === "No team" ? 1 : b.name === "No team" ? -1 : (a.order || 9999) - (b.order || 9999) || a.name.localeCompare(b.name)));
 }
 let M = modelFromFile();
 
