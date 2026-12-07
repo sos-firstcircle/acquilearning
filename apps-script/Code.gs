@@ -184,7 +184,7 @@ function doPost(e) {
         const id = String(r["Item ID"]), pc = Number(r.Percent); if (isNaN(pc)) return;
         const c = simBest[id] || { p: 0, n: 0 }; c.n++; if (pc > c.p) c.p = pc; simBest[id] = c;
       }); } catch (e) {}
-      return json_({ ok: true, done: Object.keys(done).filter(function (id) { return !results[id]; }), results: results, simBest: simBest, me: me_(user) });
+      return json_({ ok: true, done: Object.keys(done).filter(function (id) { return !results[id]; }), results: results, simBest: simBest, me: me_(user), latest: latestBatch_() });
     }
     if (req.action === "myGrades") {
       const mine = function (r) { return String(r.Email).toLowerCase() === user.email; };

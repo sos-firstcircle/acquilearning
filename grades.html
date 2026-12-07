@@ -345,10 +345,10 @@ function render(){
   const mcols = MAN.map(m => m.id).filter(id => mrows.some(r => r["Rubric ID"] === id));
   cols.push(...mcols);
   /* Latest day with any activity: a ticked task (unticks removed) or an exam taken. */
-  const dayOf = {}; (window.LMS_DAYS||[]).forEach(d => { (d.tasks||[]).forEach(t => dayOf[t.id] = d.day); (d.exams||[]).forEach(x => dayOf[x.id] = d.day); });
+  const dayMaps = {}, dayOf = b => dayMaps[b] || (dayMaps[b] = (() => { const m = {}; (window.LMS_buildDays ? LMS_buildDays(b) : window.LMS_DAYS || []).forEach(d => { (d.tasks||[]).forEach(t => m[t.id] = d.day); (d.exams||[]).forEach(x => m[x.id] = d.day); }); return m; })());   // the days as that person's batch sees them (e.g. the Dec 7 batch's shifted days)
   const live = {}; DATA.progress.forEach(r => { const e = String(r.Email||"").toLowerCase(), id = String(r["Item ID"]), s = live[e] = live[e] || new Set(); id.startsWith("UNDO:") ? s.delete(id.slice(5)) : s.add(id); });
   g.forEach(r => (live[r.Email] = live[r.Email] || new Set()).add(r["Exam ID"]));
-  const lastDay = e => { const n = Math.max(0, ...[...(live[e] || [])].map(id => dayOf[id] || 0)); return n ? "Day " + n : "—"; };
+  const lastDay = e => { const m = dayOf(bOf(e)), n = Math.max(0, ...[...(live[e] || [])].map(id => m[id] || 0)); return n ? "Day " + n : "—"; };
   const decide = e => { const rs = PROD.map(x => best[e+"|"+x]).filter(Boolean);
     return rs.some(okRow) ? { k:"pass", t:"Proceed to Week 2" } : rs.length === PROD.length ? { k:"fail", t:"Do not proceed" } : { k:"none", t:"Pending (" + rs.length + " of " + PROD.length + " taken)" }; };
   const mText = r => r ? (r.Overall || "Graded") : "";

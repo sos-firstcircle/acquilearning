@@ -35,7 +35,7 @@ window.LMS_CONFIG = {
   codeLogin: ["000002"],              // shared-login batches that also need a personal access code (checked by the Sheet's "Codes" tab; the codes are never in this repo)
   honorCode: ["000002"],              // batches that share one login: exams ask for a typed name first (saved with the result as a Note)
   noReview: ["000002"],               // batches that can retake but cannot reopen their last answers/result
-  viewAs: { "000001": "110926" },   // this batch sees the dashboard (days opening dates, day names, sessions) of another batch; everything else (retakes, grades) stays its own. Test batch for Hanna.
+  viewAs: { "000001": "latest" },   // "latest" = the batch marked Latest in Settings > Batches. This batch sees the dashboard (days opening dates, day names, sessions) of another batch; everything else (retakes, grades) stays its own. Test batch for Hanna.
   catchUp: {},                        // e.g. { "101926": [1, 2, 3] }
   adminEmails: [],                    // who can open admin.html, e.g. ["tm.name@firstcircle.com"]
 
@@ -134,6 +134,7 @@ window.LMS_CONFIG = {
     return send("myProgress", visit ? { visit:1 } : {}, { retry:true }).then(res => {
       if (!res || !res.ok) return false;
       write("lastsync." + email, Date.now());
+      if (res.latest) write("latestBatch", String(res.latest));   // for viewAs "latest"
       const su = storedUser();
       if (res.me && su && su.people && su.email === email && res.me.people) {   // People tab changed (team, access, admin): keep the saved copy current
         const nu = { ...su, name: res.me.name || su.name, batch: res.me.batch || "", access: res.me.access || [], admin: !!res.me.admin, retake: !!res.me.retake };
@@ -193,6 +194,8 @@ window.LMS_CONFIG = {
 
     /** The access list: { admins, learners, batches }, and which batch an email is in ("" for none). */
     roster, batchOf,
+    /** The batch whose dashboard a batch sees (viewAs; "latest" = the Latest batch from Settings, remembered from the last sync). */
+    viewOf(b){ const v = (C.viewAs || {})[b]; return v === "latest" ? (read("latestBatch", "") || b) : (v || b); },
 
     /** May the signed-in person retake exams? (batch in multiAttempt, retake batch, or an admin: admins always can) */
     canRetake(id){ const u = currentUser(); return !!u && ((C.multiAttempt || []).includes(batchOf(u.email)) || !!u.retake || window.LMS.isAdmin() || (!!id && fromSims() && (C.generalRetake || []).includes(id) && LMS.hasAccess("general"))); },

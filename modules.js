@@ -30,6 +30,18 @@ window.LMS_DAY_DEFS = {};
    tiles: day numbers in order; a list like [6,7,8] is ONE tile holding those days' tasks, exams, materials and sessions
    (ticks and scores are saved per task/exam id, so moving or merging days never loses progress).
    generalAfter: the day whose completion gives General access (Simulations + Library). Default: the last tile. */
+/* Shifted days for one batch: { "<batch>": { <day>: <other day number> | { from: <day>, ...fields } | { ...fields } } }.
+   A number = that day shows the content of another day (same task and exam ids, so progress carries over).
+   hold: "message" = locked for this batch with that message until the line is removed. */
+window.LMS_DAY_SHIFT = {
+  "120726": {   // Dec 7, 2026 batch: Dec 8 is a holiday, so Days 2-5 move one day later. Week 2 is locked for now.
+    2: { title: "Immaculate Conception Day", brief: "Holiday: no training today. Please message your training manager about what to expect.", exams: [], materials: [],
+         tasks: [ { id: "d2h-message-reyster", label: "Message " + LMS.setting("trainer", "Reyster") + " (Training Manager) about what to expect" } ] },
+    3: 2, 4: { from: 3, title: "FC Connect Platform" }, 5: 4,
+    6: { from: 5, hold: "Week 2 opens soon." },
+    7: { hold: "Week 2 opens soon." }, 8: { hold: "Week 2 opens soon." }, 9: { hold: "Week 2 opens soon." }, 10: { hold: "Week 2 opens soon." }
+  }
+};
 window.LMS_PLANS = {
   "110926": { tiles: [1, 2, 3, 4, 5, [6, 7, 8], 9, 10, 11, 12], generalAfter: 10 }   // ASEAN holiday week: Days 6-8 merged, Days 11-12 added
 };
