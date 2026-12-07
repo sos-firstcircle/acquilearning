@@ -14,5 +14,10 @@ LMS_DAY_DEFS[1] = {
   exams: [
     { id: "d1-mac-basics-game", label: "Mac Basics Challenge", href: "sims/mac-basics-game.html", kind: "lms", passing: 100 },
     { id: "d1-exam-responsible-selling", label: "Foundations of Responsible Selling / Code of Conduct", href: "lessons/d01-exam-responsible-selling.html", kind: "lms", passing: 100 }
-  ]
+  ],
+  // Past batches keep Day 1 exactly as it was (Foundations only). The Mac Basics Challenge is for batch 120726 and newer ones.
+  byBatch: {
+    "110926": { exams: [ { id: "d1-exam-responsible-selling", label: "Foundations of Responsible Selling / Code of Conduct", href: "lessons/d01-exam-responsible-selling.html", kind: "lms", passing: 100 } ] },
+    "112326": { exams: [ { id: "d1-exam-responsible-selling", label: "Foundations of Responsible Selling / Code of Conduct", href: "lessons/d01-exam-responsible-selling.html", kind: "lms", passing: 100 } ] }
+  }
 };
