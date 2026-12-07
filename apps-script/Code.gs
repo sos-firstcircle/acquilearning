@@ -53,7 +53,7 @@ const LOGINS_HEADER = ["Timestamp", "Name", "Token", "Email", "Type"];   // Type
 // People, teams and batches live in the Sheet (edited from Settings on the site, or by hand). Columns are read by name.
 const PEOPLE_SHEET = "People", TEAMS_SHEET = "Teams", BATCHES_SHEET = "Batches", AUDIT_SHEET = "Audit";
 const PEOPLE_HEADER = ["Email", "Name", "Role", "Team", "Status", "Access", "Batch"];
-const TEAMS_HEADER = ["Team", "Row", "Lead", "Parent team"];
+const TEAMS_HEADER = ["Team", "Row", "Lead", "Parent team", "Directory"];   // Directory "No" = team (and its people) hidden from the team directory
 const BATCHES_HEADER = ["Batch", "Name", "Type", "Start", "Latest", "Retake"];
 const AUDIT_HEADER = ["Timestamp", "By", "Action", "Target", "Before", "After"];
 // Sign-in from the People tab is switched on by the Settings key "peopleLogin" = "on" (Settings page). Until then only the lists above can sign in.
@@ -355,9 +355,10 @@ function doPost(e) {
     }
     if (req.action === "whoami") return json_({ ok: true, me: me_(user), email: user.email, name: user.name, batch: user.batch || "", google: !!req.gtoken });
     if (req.action === "directory") {           // any signed-in person: the org chart (names, roles, teams only; no emails)
-      const ppl = people_();
-      return json_({ ok: true, people: Object.keys(ppl).map(function (e) { return ppl[e]; }).filter(function (r) { return r.active; }).map(function (r) { return { name: r.name, role: r.role, team: r.team, batch: r.batch, order: r.order }; }),
-        teams: readRows_(TEAMS_SHEET).map(teamOut_), latest: latestBatch_() });
+      const ppl = people_(), teams = readRows_(TEAMS_SHEET).map(teamOut_), hidden = {};
+      teams.forEach(function (t) { if (t.hide) hidden[t.team] = true; });   // teams switched off for the directory (e.g. non-Acqui): neither the team nor its people show
+      return json_({ ok: true, people: Object.keys(ppl).map(function (e) { return ppl[e]; }).filter(function (r) { return r.active && !hidden[r.team]; }).map(function (r) { return { name: r.name, role: r.role, team: r.team, batch: r.batch, order: r.order }; }),
+        teams: teams.filter(function (t) { return !t.hide; }), latest: latestBatch_() });
     }
     if (req.action === "adminPeople") {         // Settings page: everything, including emails, access and removed people
       if (!isAdmin_(user.email)) throw new Error("not-admin");
@@ -409,7 +410,7 @@ function doPost(e) {
     }
     if (req.action === "teamsSave") {           // the whole Teams table, as edited on the Settings page
       if (!isAdmin_(user.email)) throw new Error("not-admin");
-      const list = (Array.isArray(p.teams) ? p.teams : []).slice(0, 200).map(function (t) { return [clean_(t.team), Number(t.row) || 1, clean_(t.lead), clean_(t.parent)]; }).filter(function (t) { return t[0]; });
+      const list = (Array.isArray(p.teams) ? p.teams : []).slice(0, 200).map(function (t) { return [clean_(t.team), Number(t.row) || 1, clean_(t.lead), clean_(t.parent), t.hide ? "No" : ""]; }).filter(function (t) { return t[0]; });
       const before = JSON.stringify(readRows_(TEAMS_SHEET).map(teamOut_));
       writeTable_(TEAMS_SHEET, TEAMS_HEADER, list);
       audit_(user.email, "teams", "Teams", before.slice(0, 40000), JSON.stringify(list).slice(0, 40000));
@@ -723,7 +724,7 @@ function batchText_(v) { const s = String(v == null ? "" : v).replace(/^'/, "").
 function splitAccess_(v) { return String(v || "").split(/\s*,\s*/).map(function (a) { return a.trim(); }).filter(Boolean); }
 function clean_(v) { let s = String(v == null ? "" : v).replace(/[\r\n\t]+/g, " ").trim().slice(0, 200); if (/^[=+\-@]/.test(s)) s = "'" + s; return s; }
 function nameFromEmail_(em) { return em.split("@")[0].split(/[._-]/).filter(Boolean).map(function (w) { return w.charAt(0).toUpperCase() + w.slice(1); }).join(" "); }
-function teamOut_(r) { return { team: String(r.Team || ""), row: Number(r.Row) || 1, lead: String(r.Lead || ""), parent: String(r["Parent team"] || "") }; }
+function teamOut_(r) { return { team: String(r.Team || ""), row: Number(r.Row) || 1, lead: String(r.Lead || ""), parent: String(r["Parent team"] || ""), hide: /^(no|hide|hidden|off)$/i.test(String(r.Directory || "").trim()) }; }
 
 /** Admins: the old list in this file, or "Admin" in the person's Access on the People tab. */
 function isAdmin_(email) {
