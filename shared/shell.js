@@ -30,7 +30,7 @@ function renderSide(active){
       ${C.calendar.link ? link(C.calendar.link,"cal","Training calendar","cal",true) : ""}
       ${link("library.html","book","Library","library")}
       ${link("department.html","session","Department","department")}
-      ${link("chatbot.html","chat","Chatbot (pilot)","chatbot")}
+      ${link("admin-features.html","chat","Admin Features","admin-features",false,"Beta")}
       <li class="nav-label">Trainers</li>
       ${link("grades.html","grades","Grades","grades")}${link("sessions.html","cal","Sessions","sessions")}${link("activities.html","exam","Activities","activities")}${link("settings.html","admin","Settings","settings")}` : `
       ${LMS.deptOnly() ? link("department.html","session","Department","department") : LMS.isExisting() ? `

@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Chatbot (pilot) | Acquisition Learning Hub</title>
+<title>Admin Features | Acquisition Learning Hub</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M12 2a10 10 0 0 1 10 10h-7a3 3 0 0 0-3-3z' fill='%23F0605D'/><path d='M22 12a10 10 0 0 1-10 10v-7a3 3 0 0 0 3-3z' fill='%232BB3A8'/><path d='M12 22A10 10 0 0 1 2 12h7a3 3 0 0 0 3 3z' fill='%23F5B83D'/><path d='M2 12A10 10 0 0 1 12 2v7a3 3 0 0 0-3 3z' fill='%238FD3E0'/></svg>">
 <link rel="stylesheet" href="shared/theme.css">
 <script src="shared/lms.js"></script>
@@ -20,6 +20,15 @@
   .m small{display:block;margin-top:6px;color:#6b7c80;font-size:11px}
   .send{display:flex;gap:8px;padding:12px;border-top:1px solid var(--line)}
   .send input{flex:1;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font:inherit}
+  .beta{display:inline-block;margin-left:8px;padding:1px 9px;border-radius:20px;background:var(--marigold,#F5B83D);color:#5C4000;font-size:11px;font-weight:700;vertical-align:middle;letter-spacing:.02em}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;max-width:760px;margin-bottom:22px}
+  .tile{text-align:left;border:1px solid var(--line);border-radius:14px;background:#fff;padding:16px;cursor:pointer;font:inherit;color:inherit}
+  .tile:hover,.tile[aria-pressed="true"]{border-color:#2BB3A8;box-shadow:0 0 0 2px rgba(43,179,168,.18)}
+  .tile b{display:block;font-size:15px;margin-bottom:4px}.tile span{font-size:13px;color:var(--ink-2)}
+  .bar{display:flex;gap:12px;align-items:center;justify-content:space-between;max-width:980px;margin-bottom:10px}
+  .bar h2{font-size:18px;margin:0}
+  .frame{width:100%;max-width:980px;height:760px;border:1px solid var(--line);border-radius:14px;background:#fff}
+  .hint{font-size:13px;color:var(--ink-2);max-width:980px;margin:8px 0 0}
 </style>
 </head>
 <body>
@@ -30,14 +39,28 @@
 </div>
 <script>
 if (LMS.requireSignIn()) {
-  renderSide("chatbot");
+  renderSide("admin-features");
   const app = document.getElementById("app");
-  if (!LMS.isAdmin()) app.innerHTML = `<h1>Chatbot</h1><p class="lead">This page is for trainers only.</p>`;
+  if (!LMS.isAdmin()) app.innerHTML = `<h1>Admin Features</h1><p class="lead">This page is for trainers only.</p>`;
   else {
-    app.innerHTML = `<h1>Ask Acqui</h1>
+    const chatHtml = `<div class="bar"><h2>Ask Acqui <span class="beta">Beta</span></h2></div>
       <div class="pilot"><b>Pilot, admins only.</b> Questions are answered by Claude using only First Circle's notes. Until the backend is set up, a basic jargon lookup in your browser is used instead. Not visible to onboardees.</div>
       <div class="chat"><div id="log"></div>
         <form class="send" id="f"><input id="q" autocomplete="off" placeholder="Ask anything, e.g. what is bcl? / ano ang SOS?"><button class="btn primary">Send</button></form></div>`;
+    const RPP = "https://rppinvoice.netlify.app/";
+    const TOOLS = [
+      { id: "chat", name: "Ask Acqui", beta: true, desc: "AI chatbot that answers from First Circle's notes.", html: chatHtml, init: initChat },
+      { id: "rpp", name: "RPP Invoice Generator", desc: "Create RPP invoices.", html: `<div class="bar"><h2>RPP Invoice Generator</h2><a class="btn" href="${RPP}" target="_blank" rel="noopener">Open in new tab</a></div><iframe class="frame" src="${RPP}" title="RPP Invoice Generator"></iframe><p class="hint">If the box above stays blank, use "Open in new tab".</p>` }
+    ];
+    app.innerHTML = `<h1>Admin Features <span class="beta">Beta</span></h1><p class="lead">Tools for trainers. Pick one below. These are in testing and only admins can see them.</p>
+      <div class="grid" id="grid">${TOOLS.map(t => `<button class="tile" data-id="${t.id}" aria-pressed="false"><b>${esc(t.name)}${t.beta ? ' <span class="beta">Beta</span>' : ""}</b><span>${esc(t.desc)}</span></button>`).join("")}</div>
+      <div id="tool"></div>`;
+    const open = id => { const t = TOOLS.find(x => x.id === id); if (!t) return;
+      document.querySelectorAll(".tile").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.id === id)));
+      document.getElementById("tool").innerHTML = t.html; if (t.init) t.init();
+      try { history.replaceState(null, "", "#" + id); } catch (e) {} };
+    document.getElementById("grid").onclick = e => { const b = e.target.closest(".tile"); if (b) open(b.dataset.id); };
+    function initChat() {
     const log = document.getElementById("log"), q = document.getElementById("q");
     const add = (cls, t, note) => { const d = document.createElement("div"); d.className = "m " + cls; d.textContent = t; if (note) { const s = document.createElement("small"); s.textContent = note; d.appendChild(s); } log.appendChild(d); log.scrollTop = log.scrollHeight; };
     const terms = [].concat(...(window.DEPT_JARGON || []).map(g => g.terms || [].concat(...(g.rows || []))));
@@ -54,6 +77,8 @@ if (LMS.requireSignIn()) {
     }
     add("bot", "Hi! Pilot stub: I only know the jargon list for now. Try \"bcl\" or \"define SOS\".");
     document.getElementById("f").onsubmit = async e => { e.preventDefault(); const t = q.value.trim(); if (!t) return; add("me", t); q.value = ""; add("bot", "..."); const r = await LMS.chat(t); log.lastChild.remove(); if (r && r.ok) add("bot", r.answer, `AI answer, from the notes. ${r.left} questions left today.`); else if (r && r.error === "daily-cap") add("bot", "Daily question limit reached. Try again tomorrow."); else { const [a, n] = answer(t); add("bot", a, (n ? n + ". " : "") + "Backend not live yet" + (r && r.error ? " (" + r.error + ")" : "") + "."); } };
+    }
+    open((location.hash || "").slice(1) in {chat:1,rpp:1} ? location.hash.slice(1) : "chat");
   }
 }
 </script>
