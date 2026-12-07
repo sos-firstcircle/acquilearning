@@ -14,7 +14,21 @@
   .bar{margin-bottom:14px}
   .bar input{width:100%;max-width:380px;padding:10px 14px;border:1px solid var(--line);border-radius:8px;font:inherit;font-size:14px}
   .bar input:focus{outline:2px solid var(--teal);border-color:var(--teal)}
+  .lay{display:grid;grid-template-columns:minmax(0,2fr) minmax(220px,1fr);gap:0 36px;align-items:start}
   .cols{display:grid;grid-template-columns:1fr 1fr;gap:6px 36px;align-items:start}
+  .tools{background:var(--teal-soft);border:1px solid #BFE4E1;border-radius:16px;padding:14px;position:sticky;top:12px}
+  .tools h2{font-size:15px;margin:0 0 10px;color:var(--deep)}
+  .tool{all:unset;box-sizing:border-box;display:flex;gap:12px;align-items:center;width:100%;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px;cursor:pointer}
+  .tool:hover{border-color:var(--teal);box-shadow:0 2px 10px rgba(10,61,73,.12)}
+  .tool .ti{font-size:26px;width:44px;height:44px;border-radius:10px;background:var(--marigold-soft);display:grid;place-items:center;flex:none}
+  .tool b{display:block;font-size:14px;color:var(--ink)}
+  .tool span.d{display:block;font-size:12.5px;color:var(--ink-3);margin-top:1px}
+  .tool em{font-style:normal;font-size:11px;font-weight:700;color:var(--teal-dark);margin-left:auto;flex:none}
+  .emb{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+  .emb h1{margin:0;font-size:22px}.emb .sp{flex:1}
+  .emb a,.emb button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:8px 14px;font:inherit;font-weight:600;font-size:14px;color:var(--deep);cursor:pointer;text-decoration:none}
+  iframe.fr{width:100%;height:calc(100vh - 150px);min-height:480px;border:1px solid var(--line);border-radius:12px;background:#fff}
+  @media(max-width:1000px){.lay{grid-template-columns:1fr}.tools{position:static;margin-top:10px}}
   @media(max-width:760px){.cols{grid-template-columns:1fr}}
   .sec{margin:0 0 16px}
   .sec h2{font-size:15px;margin:0 0 6px;color:var(--deep)}
@@ -41,8 +55,16 @@ if (LMS.requireSignIn()) {
     document.getElementById("app").innerHTML = `<h1>Library</h1>
       <p class="lead" style="margin-bottom:12px">Reading links in one place.</p>
       <div class="bar"><input id="q" type="search" placeholder="Search the library" autocomplete="off"></div>
-      <div class="cols">${LIBRARY_GROUPS.map(g => `<div class="sec"><h2>${esc(g.title)}</h2><ul>${g.items.map(i => `<li><a class="it" href="${esc(i.href)}" target="_blank" rel="noopener" data-q="${esc((i.label+" "+g.title).toLowerCase())}">${LINK_ICO}<span>${esc(i.label)}</span></a></li>`).join("")}</ul></div>`).join("")}</div>
-      <p class="none" id="none">Nothing found. Try a different word.</p>`;
+      <div class="lay"><div><div class="cols">${LIBRARY_GROUPS.map(g => `<div class="sec"><h2>${esc(g.title)}</h2><ul>${g.items.map(i => `<li><a class="it" href="${esc(i.href)}" target="_blank" rel="noopener" data-q="${esc((i.label+" "+g.title).toLowerCase())}">${LINK_ICO}<span>${esc(i.label)}</span></a></li>`).join("")}</ul></div>`).join("")}</div>
+      <p class="none" id="none">Nothing found. Try a different word.</p></div>
+      <aside class="tools"><h2>Tools</h2>${LIBRARY_TOOLS.map((t, n) => `<button class="tool" data-t="${n}"><span class="ti">${t.icon}</span><span><b>${esc(t.title)}</b><span class="d">${esc(t.desc)}</span></span><em>${t.embed ? "Open here" : "New tab ↗"}</em></button>`).join("")}</aside></div>`;
+    document.querySelectorAll(".tool").forEach(b => b.onclick = () => {
+      const t = LIBRARY_TOOLS[b.dataset.t];
+      if (!t.embed) { window.open(t.href, "_blank", "noopener"); return; }
+      const app = document.getElementById("app"), keep = app.innerHTML;
+      app.innerHTML = `<div class="emb"><button id="bk">← Library</button><h1>${esc(t.title)}</h1><span class="sp"></span><a href="${esc(t.href)}" target="_blank" rel="noopener">Open in a new tab ↗</a></div><iframe class="fr" src="${esc(t.href)}" title="${esc(t.title)}" allow="clipboard-read; clipboard-write; fullscreen"></iframe>`;
+      document.getElementById("bk").onclick = () => { location.reload(); };
+    });
     document.getElementById("q").addEventListener("input", e => {
       const q = e.target.value.trim().toLowerCase(); let n = 0;
       document.querySelectorAll(".it").forEach(a => { const li = a.parentNode; const ok = !q || a.dataset.q.includes(q); li.style.display = ok ? "" : "none"; if (ok) n++; });

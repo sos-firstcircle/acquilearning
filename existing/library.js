@@ -46,3 +46,11 @@ const LIBRARY_GROUPS = [
     { label: "How to submit onboarding documents for review", href: "https://app.notion.com/p/firstcircle/How-to-Submit-Onboarding-Documents-for-Review-2831a5890448808d948bfbdb508d28e6" }
   ]}
 ];
+
+/* Tools (third column on the Library page). embed:true = opens inside the Library page in a frame; embed:false = opens in a new tab
+   (fccollaterals.netlify.app sends X-Frame-Options: SAMEORIGIN, so browsers refuse to show it inside another site; switch embed to true once that site allows framing). */
+const LIBRARY_TOOLS = [
+  { title: "PDF Editor", desc: "Edit and prepare PDF files.", href: "https://salesopsfiletool.netlify.app/", embed: true, icon: "📄" },
+  { title: "DIY Collateral", desc: "Build your own client collateral.", href: "https://fccollaterals.netlify.app/", embed: false, icon: "🎨" },
+  { title: "Email Signature", desc: "Create your First Circle email signature.", href: "https://fccollaterals.netlify.app/", embed: false, icon: "✉️" }
+];
