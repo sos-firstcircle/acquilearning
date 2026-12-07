@@ -156,6 +156,7 @@ function doPost(e) {
     }
     if (req.action === "myProgress") {
       logActive_(user);   // once a day per person: a "Active" row in Logins (Sessions > Login tracker)
+      if (p.visit) logVisit_(user);   // opened the hub (new browser tab/window): a "Visit" row, at most one per 30 min
       const done = {};
       readRows_(PROGRESS_SHEET).forEach(function (r) {
         if (String(r.Email).toLowerCase() !== user.email) return;
@@ -177,7 +178,13 @@ function doPost(e) {
         results[id] = { status: "done", score: best.score, max: best.max, passed: best.passed, attempts: h.length, history: h, updated: h[h.length - 1].at };
         done[id] = true;
       });
-      return json_({ ok: true, done: Object.keys(done).filter(function (id) { return !results[id]; }), results: results, me: me_(user) });
+      const simBest = {};   // their own best scored try per practice (Sim log), shown on the Simulations tiles
+      try { readRows_(SIMLOG_SHEET).forEach(function (r) {
+        if (String(r.Email).toLowerCase() !== user.email || r.Percent === "" || r.Percent == null || String(r.Type) === "Exam") return;
+        const id = String(r["Item ID"]), pc = Number(r.Percent); if (isNaN(pc)) return;
+        const c = simBest[id] || { p: 0, n: 0 }; c.n++; if (pc > c.p) c.p = pc; simBest[id] = c;
+      }); } catch (e) {}
+      return json_({ ok: true, done: Object.keys(done).filter(function (id) { return !results[id]; }), results: results, simBest: simBest, me: me_(user) });
     }
     if (req.action === "myGrades") {
       const mine = function (r) { return String(r.Email).toLowerCase() === user.email; };
@@ -314,8 +321,22 @@ function doPost(e) {
     }
     if (req.action === "adminTracking") {   // Sessions > Login tracker and Grades > Simulations
       if (!isAdmin_(user.email)) throw new Error("not-admin");
-      const logins = readRows_(LOGINS_SHEET).map(function (r) { return [r.Timestamp, String(r.Email || "").toLowerCase(), r.Type === "Active" ? "active" : "signin", r.Name === "Google sign-in" ? "" : String(r.Name || "")]; });
+      const logins = readRows_(LOGINS_SHEET).map(function (r) { return [r.Timestamp, String(r.Email || "").toLowerCase(), r.Type === "Active" ? "active" : r.Type === "Visit" ? "visit" : "signin", r.Name === "Google sign-in" ? "" : String(r.Name || "")]; });
       return json_({ ok: true, logins: logins, sims: p.sims ? readRows_(SIMLOG_SHEET) : [] });
+    }
+    if (req.action === "teamSims") {   // Team Leads: Grades > Simulations (or, with p.logins, Sessions > Login tracker) for the people in the teams they lead (and teams under those)
+      const mine = people_()[String(user.email).toLowerCase().replace(/\+[^@]*@/, "@")], myName = mine ? String(mine.name || "").trim().toLowerCase() : "";
+      const all = readRows_(TEAMS_SHEET).map(teamOut_), teams = [];
+      all.forEach(function (t) { if (myName && t.lead.trim().toLowerCase() === myName) teams.push(t.team); });
+      for (let i = 0; i < teams.length; i++) all.forEach(function (t) { if (t.parent && t.parent === teams[i] && teams.indexOf(t.team) === -1) teams.push(t.team); });
+      if (!teams.length && !isAdmin_(user.email)) throw new Error("not-lead");
+      const ppl = people_(), out = [], set = {};
+      Object.keys(ppl).forEach(function (e) { const pr = ppl[e]; if (pr.active && teams.indexOf(pr.team) !== -1 && e !== String(user.email).toLowerCase() && !isAdmin_(e)) { out.push({ email: e, name: pr.name, team: pr.team, batch: pr.batch, access: pr.access, active: true }); set[e] = 1; } });
+      const mineRow = function (r) { return !!set[String(r.Email || "").toLowerCase().replace(/\+[^@]*@/, "@")]; };
+      if (p.logins) return json_({ ok: true, teams: teams, people: out,   // Sessions > Login tracker for their team (same shape as adminTracking)
+        logins: readRows_(LOGINS_SHEET).filter(mineRow).map(function (r) { return [r.Timestamp, String(r.Email || "").toLowerCase(), r.Type === "Active" ? "active" : r.Type === "Visit" ? "visit" : "signin", r.Name === "Google sign-in" ? "" : String(r.Name || "")]; }) });
+      return json_({ ok: true, teams: teams, people: out, sims: readRows_(SIMLOG_SHEET).filter(mineRow),
+        grades: readRows_(GRADES_SHEET).filter(mineRow).map(function (r) { delete r.Items; return r; }), progress: readRows_(PROGRESS_SHEET).filter(mineRow) });
     }
     if (req.action === "adminRsvps") {
       if (!isAdmin_(user.email)) throw new Error("not-admin");
@@ -676,6 +697,16 @@ function json_(obj) {
 /* ---------- People / Teams / Batches (Settings page) ---------- */
 
 /** First hub visit of the day (Manila time): one "Active" row in Logins. CacheService keeps it to about once a day. */
+/** Opened the hub while already signed in (the Google pass lasts 30 days, so sign-ins alone are rare): a "Visit" row in Logins, at most one per 30 minutes per person. */
+function logVisit_(user) {
+  try {
+    const key = "vis_" + Utilities.base64EncodeWebSafe(user.email).slice(0, 200), cache = CacheService.getScriptCache();
+    if (cache.get(key)) return;
+    cache.put(key, "1", 1800);
+    const sh = sheet_(LOGINS_SHEET, LOGINS_HEADER); ensureColumn_(sh, "Type");
+    appendByHeader_(sh, { "Timestamp": new Date(), "Name": user.name, "Token": "", "Email": user.email, "Type": "Visit" });
+  } catch (e) {}
+}
 function logActive_(user) {
   try {
     const day = Utilities.formatDate(new Date(), "Asia/Manila", "yyyy-MM-dd"), key = "act_" + Utilities.base64EncodeWebSafe(user.email + day).slice(0, 200), cache = CacheService.getScriptCache();

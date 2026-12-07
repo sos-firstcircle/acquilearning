@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Document Vetting | Acquisition Learning Hub</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M12 2a10 10 0 0 1 10 10h-7a3 3 0 0 0-3-3z' fill='%23F0605D'/><path d='M22 12a10 10 0 0 1-10 10v-7a3 3 0 0 0-3-3z' fill='%232BB3A8'/><path d='M12 22A10 10 0 0 1 2 12h7a3 3 0 0 0 3 3z' fill='%23F5B83D'/><path d='M2 12A10 10 0 0 1 12 2v7a3 3 0 0 0-3 3z' fill='%238FD3E0'/></svg>">
+<link rel="stylesheet" href="shared/theme.css">
+<script src="shared/lms.js"></script>
+<script src="shared/shell.js"></script>
+<!-- DRAFT (Dec 2026): Doc Vetting training page. Admin-only, not linked anywhere yet.
+     Owner's rules: one screen (no page scroll), few toggles, few words.
+     Top: a plain flowchart (Rename > Vet > Upload > Send for review > Resubmissions, with the loop back to Upload).
+     Below: one row per step with its simulations (tiles with a hover card) and links, Library style.
+     Right: the doc checklist guide (checks are tickable, kept in this browser only).
+     Required documents and checklists are SAMPLE content to be replaced with the real ones. -->
+<style>
+  .wrap{max-width:none;padding:22px 26px 18px;height:100vh;display:flex;flex-direction:column}
+  .top{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+  .tico{width:40px;height:40px;border-radius:10px;background:var(--teal-soft);color:var(--teal-dark);display:flex;align-items:center;justify-content:center;flex:none}
+  .top h1{font-size:24px}
+  .top p{margin:0;color:var(--ink-2);font-size:13.5px}
+  .draft{margin-left:auto;font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;background:var(--marigold-soft);color:#8a5a00;border-radius:6px;padding:4px 8px}
+  .page{flex:1;min-height:0;display:grid;grid-template-columns:1fr 310px;gap:16px}
+  .left{display:flex;flex-direction:column;min-height:0;gap:14px}
+
+  /* ---------- flowchart ---------- */
+  .fcw{position:relative;padding-bottom:30px;--aw:24px;--nw:calc((100% - 4 * var(--aw)) / 5)}
+  .fc{display:flex;align-items:stretch}
+  .node{flex:1;min-width:0;border:1.5px solid #CFDCDE;border-radius:10px;padding:10px 12px;background:#fff;display:flex;gap:9px;align-items:center}
+  .node .num{width:24px;height:24px;border-radius:50%;background:var(--deep);color:#fff;font-weight:700;font-size:12px;display:flex;align-items:center;justify-content:center;flex:none}
+  .node b{display:block;font-size:14px;line-height:1.2}
+  .node small{display:block;font-size:11px;color:var(--ink-3);line-height:1.3;margin-top:2px}
+  .node.rs{background:var(--coral-soft);border-color:#F0B5C0}
+  .node.rs .num{background:var(--coral)}
+  .arw{width:var(--aw);flex:none;display:flex;align-items:center;justify-content:center;color:#9FB3B7}
+  .back{position:absolute;bottom:6px;left:calc(2 * (var(--nw) + var(--aw)) + var(--nw) / 2);width:calc(2 * (var(--nw) + var(--aw)));height:24px;border:1.5px solid var(--coral);border-top:0;border-radius:0 0 10px 10px}
+  .back::before{content:"";position:absolute;left:-6px;top:-7px;border:5px solid transparent;border-bottom:7px solid var(--coral)}
+  .back span{position:absolute;left:50%;bottom:-8px;transform:translateX(-50%);background:#fff;padding:0 8px;font-size:11px;font-weight:600;color:var(--coral);white-space:nowrap}
+
+  /* ---------- Library-style list: a header per step, then a simple list ---------- */
+  .lib{flex:1;min-height:0;columns:3;column-gap:36px;padding:4px 2px}
+  .lib .sec{break-inside:avoid;margin:0 0 16px}
+  .lib h2{font-size:15px;margin:0 0 6px;color:var(--deep)}
+  .lib .sec.rs h2{color:var(--coral)}
+  .lib ul{list-style:none;margin:0;padding:0}
+  .lib .it{display:flex;align-items:center;gap:8px;padding:5px 0;color:#000;font-size:14px;text-decoration:underline;cursor:pointer}
+  .lib .it:hover{color:var(--teal-dark)}
+  .lib .it svg{flex:none;color:#000}
+  .lib .it.soon{color:var(--ink-3);text-decoration:none;cursor:default}
+  .lib .it.soon svg{color:var(--ink-3)}
+  .lib .it em{font-style:normal;font-size:10px;font-weight:700;background:var(--marigold-soft);color:#8a5a00;border-radius:4px;padding:1px 5px}
+  .lib .it .ok{color:var(--teal-dark);display:flex}
+  .lk{display:flex;align-items:center;gap:6px;font-size:12.5px;color:#000;text-decoration:underline;padding:0 4px}
+  .lk:hover{color:var(--teal-dark)}
+  .lk svg{flex:none}
+  .final{display:flex;align-items:center;gap:12px;border-radius:12px;padding:10px 16px;background:var(--marigold-soft)}
+  .final b{font-size:14px}.final span{font-size:12.5px;color:var(--ink-2)}
+  .final .pill{margin-left:auto;font-size:11px;font-weight:700;background:#fff;border-radius:6px;padding:4px 10px;color:#8a5a00}
+
+  /* hover card */
+  #pop{position:fixed;z-index:500;width:280px;background:#fff;border-radius:14px;box-shadow:0 14px 44px rgba(10,25,28,.35);display:none;text-decoration:none;color:var(--ink);padding:14px 16px;animation:pop .16s ease-out}
+  @keyframes pop{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:none}}
+  #pop .k{font-size:10px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--ink-3)}
+  #pop .t{font-size:15px;font-weight:700;margin:2px 0 4px}
+  #pop .d{font-size:13px;color:var(--ink-2);line-height:1.4}
+  #pop .go{display:inline-block;margin-top:10px;font-size:13px;font-weight:700;color:#fff;background:var(--teal-dark);border-radius:8px;padding:6px 14px}
+  #pop .go.off{background:var(--ink-3)}
+
+  /* ---------- guide panel ---------- */
+  .guide{border:1px solid var(--line);border-radius:14px;background:#fff;display:flex;flex-direction:column;min-height:0;overflow:hidden}
+  .gh{padding:14px 16px 10px;border-bottom:1px solid var(--line)}
+  .gh h2{font-size:16px;margin:0 0 8px;display:flex;align-items:center;gap:8px}
+  .gh h2 small{font-size:10px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;background:var(--marigold-soft);color:#8a5a00;border-radius:5px;padding:2px 6px}
+  .sels{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .sels label{font-size:10.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--ink-3);display:flex;flex-direction:column;gap:3px}
+  select{font:inherit;font-size:13px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink)}
+  .gb{flex:1;min-height:0;overflow:auto;padding:10px 12px}
+  .sum{display:flex;align-items:center;gap:10px;margin:2px 4px 8px}
+  .sum .bar{flex:1;height:6px;border-radius:3px;background:var(--mist);overflow:hidden}.sum .bar i{display:block;height:100%;background:var(--teal);border-radius:3px;transition:width .2s}
+  .sum span{font-size:11.5px;font-weight:700;color:var(--ink-2);white-space:nowrap}
+  .clr{all:unset;cursor:pointer;font-size:11.5px;color:var(--ink-3);text-decoration:underline}
+  .doc{all:unset;box-sizing:border-box;width:100%;display:flex;align-items:center;gap:9px;padding:7px 6px;border-radius:9px;cursor:pointer;font-size:13.5px}
+  .doc:hover,.doc:focus-visible{background:var(--mist)}
+  .ring{width:18px;height:18px;flex:none}
+  .doc .tp{margin-left:auto;font-size:10px;font-weight:700;color:var(--teal-dark);background:var(--teal-soft);border-radius:5px;padding:1px 6px}
+  .doc .n{font-size:11px;color:var(--ink-3);min-width:24px;text-align:right}
+  .doc.ok{color:var(--ink-2)}
+  .bk{all:unset;cursor:pointer;font-size:12.5px;color:var(--teal-dark);font-weight:600}
+  .dt{font-size:16px;font-weight:700;margin:6px 0 2px}
+  .ds{font-size:12.5px;color:var(--ink-2);margin:0 0 8px}
+  .chk{list-style:none;margin:0;padding:0}
+  .chk label{display:flex;gap:10px;align-items:flex-start;font-size:13px;line-height:1.4;padding:7px 6px;border-radius:8px;cursor:pointer}
+  .chk label:hover{background:var(--mist)}
+  .chk input{appearance:none;width:18px;height:18px;border:2px solid #9FB3B7;border-radius:5px;flex:none;margin:0;display:grid;place-content:center;cursor:pointer;transition:background .12s,border-color .12s}
+  .chk input:checked{background:var(--teal);border-color:var(--teal)}
+  .chk input:checked::after{content:"";width:5px;height:9px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg) translate(-1px,-1px)}
+  .chk input:checked + span{color:var(--ink-3);text-decoration:line-through}
+  .ready{margin-top:8px;background:var(--green-soft);color:var(--green);border-radius:8px;padding:8px 10px;font-size:12.5px;font-weight:600;display:flex;justify-content:space-between;align-items:center;gap:8px}
+  .ready button{all:unset;cursor:pointer;font-weight:700;text-decoration:underline}
+  .red{margin-top:8px;background:var(--coral-soft);border-radius:8px;padding:8px 10px;font-size:12.5px;line-height:1.4}
+  .red b{color:var(--coral)}
+  .gf{border-top:1px solid var(--line);padding:10px 16px 12px;display:flex;gap:8px;align-items:flex-end}
+  .gf label{flex:1;font-size:10.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--ink-3);display:flex;flex-direction:column;gap:3px}
+  @media(max-width:1100px){.wrap{height:auto}.page{grid-template-columns:1fr}.fc{flex-wrap:wrap;gap:6px}.arw,.back{display:none}.row{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div id="strip"></div>
+<div class="shell">
+  <aside class="side" id="side"></aside>
+  <main class="main"><div class="wrap" id="app"></div></main>
+</div>
+<a id="pop"></a>
+<script>
+/* The default icon for every training outside the new-hire path (Doc Vetting, Bootcamp, ad hoc...). */
+const TRAINING_ICO = s => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2 8l10 5 10-5z"/><path d="m2 13 10 5 10-5"/></svg>`;
+const LINK_ICO = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg>';
+const ARROW = '<svg width="22" height="12" viewBox="0 0 22 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 6h19M15 1l5 5-5 5"/></svg>';
+const KIND = { demo:"Guided demo", practice:"Practice", exam:"Simulation exam" };
+
+/* ---------- The 5 steps. where = shown in the flowchart box. sims = tiles (no href = Soon). links = plain links. ---------- */
+const STEPS = [
+  { title:"Rename", where:"Finder",
+    sims:[{ id:"dv-rename", kind:"practice", label:"Rename a document set", desc:"Name each file Business name - Document type, so the reviewer knows it at a glance." }],
+    links:[{ label:"File naming rules", href:"#" }] },
+  { title:"Vet", where:"Checklist guide",
+    sims:[{ id:"dv-vet-1", kind:"practice", label:"Vet a corporation's documents", desc:"Go through a full set with the checklist and flag what's wrong." },
+          { id:"dv-vet-2", kind:"practice", label:"Spot the problem", desc:"Quick rounds: one document, find what fails the checklist." }],
+    links:[{ label:"Document requirements", href:"#" }] },
+  { title:"Upload", where:"BVP · User ID in Connect",
+    sims:[{ id:"dv-bvp-upload", kind:"demo", label:"Upload documents in BVP", href:"sims/bvp-upload-tutorial.html", desc:"Lead ID from Acqui Service, open the lead in BVP, Add Document, Upload. First status is Submitted." },
+          { id:"d3-demo-authrep", kind:"demo", label:"Add the authrep as team member", href:"sims/connect-demo.html?fn=authrep", desc:"Add the client's authorized representative through Team Access in Connect." },
+          { id:"dv-userid", kind:"demo", label:"Upload the User ID in Connect", desc:"The authrep's ID goes in Connect, not BVP." }],
+    links:[] },
+  { title:"Send for review", where:"Acqui Service",
+    sims:[{ id:"dv-review", kind:"demo", label:"Send for risk review", desc:"Trigger the risk review in Acqui Service once every document is in." }],
+    links:[] },
+  { title:"Resubmissions", where:"Acqui Service · ESMS · BVP · Connect", rs:true,
+    sims:[{ id:"dv-resub-status", kind:"demo", label:"Status: For resubmission", desc:"Where to see in Acqui Service that a document came back, and why." },
+          { id:"dv-resub-esms", kind:"demo", label:"Resubmit through ESMS", desc:"Send the corrected document through ESMS." },
+          { id:"dv-resub-risk", kind:"demo", label:"RiskOps comments: reupload in BVP", desc:"Read RiskOps' comment and reupload the right file in BVP." },
+          { id:"dv-resub-userid", kind:"demo", label:"Resubmit the User ID", desc:"When the ID is rejected: reupload it in Connect." }],
+    links:[] }
+];
+const FINAL = { label:"Doc Vetting Simulation", sub:"One client, all five steps, scored." };
+
+/* ---------- Checklist guide (SAMPLE content: replace with the real requirements) ---------- */
+const TYPES = { sole:"Sole proprietor", corp:"Corporation", opc:"OPC", part:"Partnership" };
+const APPS = { bcl:"BCL", sba:"SBA" };
+const NEEDS = {
+  sole: { bcl:["DTI COR","BIR COR","Personal ID","Bank Statement","Income Tax Return","Proof of Billing","Debt Declaration"], sba:["DTI COR","BIR COR","Personal ID","Bank Statement"] },
+  corp: { bcl:["SEC COR","Articles of Incorporation","Secretary's Certificate","BIR COR","Personal ID","Bank Statement","Audited Financial Statement","Surety Agreement","Debt Declaration"], sba:["SEC COR","Secretary's Certificate","BIR COR","Personal ID","Bank Statement"] },
+  opc:  { bcl:["SEC COR","Articles of Incorporation","OPC Form","BIR COR","Personal ID","Bank Statement","Audited Financial Statement","Debt Declaration"], sba:["SEC COR","OPC Form","BIR COR","Personal ID","Bank Statement"] },
+  part: { bcl:["SEC COR","Articles of Partnership","Secretary's Certificate","BIR COR","Personal ID","Bank Statement","Audited Financial Statement","Debt Declaration"], sba:["SEC COR","Articles of Partnership","BIR COR","Personal ID","Bank Statement"] }
+};
+const DOCS = {
+  "DTI COR": { what:"Business name registration (sole prop).", chk:["Business name matches the application","Owner name matches the Personal ID","Not expired"], bad:"Expired, or the business name is different." },
+  "SEC COR": { what:"Certificate of registration from SEC.", chk:["Company name is an exact match","SEC registration number is readable","All pages, no cut-offs"], bad:"Name doesn't match the application." },
+  "Articles of Incorporation": { what:"The company's founding document.", chk:["SEC stamp on the pages","Incorporators and directors listed","Complete, every page"], bad:"Missing pages or no SEC stamp." },
+  "Articles of Partnership": { what:"The partnership's founding document.", chk:["SEC stamp on the pages","Partners listed","Complete, every page"], bad:"Missing pages or no SEC stamp." },
+  "OPC Form": { what:"One Person Corporation details.", chk:["Single stockholder named","Nominee and alternate named","Signed"], bad:"Unsigned, or no nominee." },
+  "Secretary's Certificate": { what:"Names who can sign for the company.", tpl:true, chk:["Uses the FC template","Names the authorized representative","Notarized","Signed by the corporate secretary"], bad:"Not notarized, or the authrep isn't named." },
+  "BIR COR": { what:"BIR Form 2303.", chk:["Registered name matches","TIN and RDO are readable","Address matches the application"], bad:"Different name or address." },
+  "Personal ID": { what:"Government ID of the authrep / owner.", chk:["Government-issued and not expired","Clear photo, readable text","Name matches the documents","Front and back"], bad:"Expired, blurry, or cropped." },
+  "Bank Statement": { what:"The business' bank account history.", chk:["Latest months, no gaps","Account name matches the business","Complete pages, no edits"], bad:"Old months, or edited file." },
+  "Income Tax Return": { what:"Latest annual ITR.", chk:["Latest year","BIR stamp or eFPS confirmation","Name and TIN match"], bad:"Old year or no proof of filing." },
+  "Audited Financial Statement": { what:"Latest AFS.", chk:["Latest year","Auditor's report signed","Stamped received by BIR"], bad:"Unaudited or no BIR stamp." },
+  "Proof of Billing": { what:"Proves the business address.", chk:["Recent bill","Address matches the application"], bad:"Old bill or a different address." },
+  "Surety Agreement": { what:"Personal guarantee for the credit line.", tpl:true, chk:["Uses the FC template","Signed by the surety","Notarized"], bad:"Unsigned or not notarized." },
+  "Debt Declaration": { what:"The client's existing loans.", tpl:true, chk:["Uses the FC template","Every loan listed with amounts","Signed and dated"], bad:"Blank fields or unsigned." }
+};
+const TEMPLATES = ["Secretary's Certificate","Surety Agreement","Debt Declaration"];
+
+const G = { type:"corp", app:"bcl", doc:null };   // guide panel state
+const CK_KEY = "amacademy.dvchecks";              // ticks live in this browser only (a working checklist, not progress)
+let CK = {}; try { CK = JSON.parse(localStorage.getItem(CK_KEY) || "{}"); } catch(e) {}
+const saveCk = () => { try { localStorage.setItem(CK_KEY, JSON.stringify(CK)); } catch(e) {} };
+const ticks = d => (CK[d] || []);
+const nTicked = d => DOCS[d].chk.filter((_,i) => ticks(d).includes(i)).length;
+
+if (LMS.requireSignIn()) {
+  if (!LMS.isAdmin()) location.replace("dashboard.html");   // draft: admins only
+  else draw();
+}
+
+function draw(){
+  renderSide("doc-vetting");
+  const P = LMS.progress(), done = id => P[id] && P[id].status === "done";
+  // Library style: simulations get the screen icon (hover shows the card), links get the link icon
+  const tile = i => `<li>${i.href
+    ? `<a class="it tile" href="${esc(i.href)}" data-id="${esc(i.id)}">${ico("sim",15)}<span>${esc(i.label)}</span>${done(i.id)?`<span class="ok">${ico("check",13)}</span>`:""}</a>`
+    : `<span class="it tile soon" tabindex="0" data-id="${esc(i.id)}">${ico("sim",15)}<span>${esc(i.label)}</span><em>Soon</em></span>`}</li>`;
+  const link = l => `<li><a class="it" href="${esc(l.href)}" target="_blank" rel="noopener">${LINK_ICO}<span>${esc(l.label)}</span></a></li>`;
+  document.getElementById("app").innerHTML = `
+    <div class="top"><span class="tico">${TRAINING_ICO(22)}</span><div><h1>Document Vetting</h1><p>You already have the client's documents. Here's what happens next.</p></div><span class="draft">Draft</span></div>
+    <div class="page">
+      <div class="left">
+        <div class="fcw">
+          <div class="fc">${STEPS.map((s,n) => `${n?`<span class="arw">${ARROW}</span>`:""}<div class="node${s.rs?" rs":""}"><span class="num">${n+1}</span><div><b>${esc(s.title)}</b><small>${esc(s.where)}</small></div></div>`).join("")}</div>
+          <div class="back"><span>Document came back? Fix and reupload</span></div>
+        </div>
+        <div class="lib">${STEPS.map((s,n) => `<div class="sec${s.rs?" rs":""}"><h2>${n+1}. ${esc(s.title)}</h2><ul>${s.sims.map(tile).join("")}${s.links.map(link).join("")}</ul></div>`).join("")}</div>
+        <div class="final">${TRAINING_ICO(20)}<div><b>${esc(FINAL.label)}</b><br><span>${esc(FINAL.sub)}</span></div><span class="pill">Soon</span></div>
+      </div>
+      <aside class="guide" id="guide"></aside>
+    </div>`;
+  guide();
+  hover(STEPS.flatMap(s => s.sims));
+}
+
+/* ---------- right panel: pick company + application, tick each document's checks ---------- */
+function ring(d){
+  const n = nTicked(d), t = DOCS[d].chk.length;
+  if (n === t) return `<svg class="ring" viewBox="0 0 20 20"><circle cx="10" cy="10" r="9" fill="var(--teal)"/><path d="m6 10.5 2.6 2.5L14 7.5" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+  const C = 2 * Math.PI * 8;
+  return `<svg class="ring" viewBox="0 0 20 20"><circle cx="10" cy="10" r="8" fill="none" stroke="#E2E9EA" stroke-width="2.5"/><circle cx="10" cy="10" r="8" fill="none" stroke="var(--teal)" stroke-width="2.5" stroke-dasharray="${C*n/t} ${C}" transform="rotate(-90 10 10)" stroke-linecap="round"/></svg>`;
+}
+function guide(){
+  const el = document.getElementById("guide");
+  const opt = (o, v) => Object.entries(o).map(([k,l]) => `<option value="${k}" ${k===v?"selected":""}>${esc(l)}</option>`).join("");
+  const list = NEEDS[G.type][G.app], ready = list.filter(d => nTicked(d) === DOCS[d].chk.length).length;
+  let body;
+  if (G.doc) {
+    const d = DOCS[G.doc], all = nTicked(G.doc) === d.chk.length, nxt = list[list.indexOf(G.doc)+1];
+    body = `<button class="bk" id="back">← All documents</button>
+      <div class="dt">${esc(G.doc)}</div><p class="ds">${esc(d.what)}${d.tpl?" Template below.":""}</p>
+      <ul class="chk">${d.chk.map((c,i)=>`<li><label><input type="checkbox" data-i="${i}" ${ticks(G.doc).includes(i)?"checked":""}><span>${esc(c)}</span></label></li>`).join("")}</ul>
+      ${all ? `<div class="ready">✓ Good to upload${nxt?`<button id="nx">Next: ${esc(nxt)} →</button>`:""}</div>` : `<div class="red"><b>Resubmission if:</b> ${esc(d.bad)}</div>`}`;
+  } else {
+    body = `<div class="sum"><div class="bar"><i style="width:${ready/list.length*100}%"></i></div><span>${ready} of ${list.length} ready</span>${Object.keys(CK).length?`<button class="clr" id="clr">Clear</button>`:""}</div>
+      ${list.map(n => `<button class="doc ${nTicked(n)===DOCS[n].chk.length?"ok":""}" data-doc="${esc(n)}">${ring(n)}<span>${esc(n)}</span>${DOCS[n].tpl?`<span class="tp">Template</span>`:`<span style="margin-left:auto"></span>`}<span class="n">${nTicked(n)}/${DOCS[n].chk.length}</span></button>`).join("")}`;
+  }
+  el.innerHTML = `<div class="gh"><h2>Doc checklist guide <small>Sample</small></h2>
+      <div class="sels"><label>Company type<select id="gt">${opt(TYPES,G.type)}</select></label><label>Application<select id="ga">${opt(APPS,G.app)}</select></label></div></div>
+    <div class="gb">${body}</div>
+    <div class="gf"><label>Templates<select id="tp"><option value="">Pick a template</option>${TEMPLATES.map(t=>`<option ${G.doc===t?"selected":""}>${esc(t)}</option>`).join("")}</select></label><a class="btn sm" id="dl" href="#" aria-disabled="${G.doc&&TEMPLATES.includes(G.doc)?"false":"true"}">Download</a></div>`;
+  document.getElementById("gt").onchange = e => { G.type = e.target.value; G.doc = null; guide(); };
+  document.getElementById("ga").onchange = e => { G.app = e.target.value; G.doc = null; guide(); };
+  document.getElementById("tp").onchange = e => { document.getElementById("dl").setAttribute("aria-disabled", e.target.value ? "false" : "true"); };
+  el.querySelectorAll("[data-doc]").forEach(b => b.onclick = () => { G.doc = b.dataset.doc; guide(); });
+  el.querySelectorAll(".chk input").forEach(c => c.onchange = () => {
+    const i = +c.dataset.i, t = ticks(G.doc).filter(x => x !== i);
+    if (c.checked) t.push(i);
+    CK[G.doc] = t; if (!t.length) delete CK[G.doc]; saveCk(); guide();
+  });
+  const on = (id, f) => { const x = document.getElementById(id); if (x) x.onclick = f; };
+  on("back", () => { G.doc = null; guide(); });
+  on("nx", () => { G.doc = list[list.indexOf(G.doc)+1]; guide(); });
+  on("clr", () => { CK = {}; saveCk(); guide(); });
+}
+
+/* ---------- hover card on the tiles (same idea as the Simulations page) ---------- */
+function hover(all){
+  const pop = document.getElementById("pop"); let timer = null;
+  const hide = () => { clearTimeout(timer); pop.style.display = "none"; };
+  const show = t => {
+    const i = all.find(x => x.id === t.dataset.id); if (!i) return;
+    if (i.href) pop.href = i.href; else pop.removeAttribute("href");
+    pop.innerHTML = `<div class="k">${KIND[i.kind]}</div><div class="t">${esc(i.label)}</div><div class="d">${esc(i.desc||"")}</div><span class="go ${i.href?"":"off"}">${i.href?"Open":"Coming soon"}</span>`;
+    pop.style.display = "block";
+    const r = t.getBoundingClientRect(), pw = pop.offsetWidth, ph = pop.offsetHeight;
+    pop.style.left = Math.max(12, Math.min(innerWidth - pw - 12, r.left + r.width/2 - pw/2)) + "px";
+    pop.style.top = Math.max(12, Math.min(innerHeight - ph - 12, r.top + r.height/2 - ph/2)) + "px";
+  };
+  if (!matchMedia("(hover:hover)").matches) return;
+  document.querySelectorAll(".tile").forEach(t => {
+    t.addEventListener("mouseenter", () => { clearTimeout(timer); timer = setTimeout(() => show(t), 220); });
+    t.addEventListener("mouseleave", e => { if (!pop.contains(e.relatedTarget)) hide(); });
+  });
+  pop.addEventListener("mouseleave", hide);
+}
+</script>
+</body>
+</html>

@@ -33,16 +33,18 @@ function renderSide(active){
       ${link("admin-features.html","chat","Admin Features","admin-features",false,"Beta")}
       <li class="nav-label">Trainers</li>
       ${link("grades.html","grades","Grades","grades")}${link("sessions.html","cal","Sessions","sessions")}${link("activities.html","exam","Activities","activities")}${link("settings.html","admin","Settings","settings")}` : `
-      ${LMS.deptOnly() ? link("department.html","session","Department","department") : LMS.isExisting() ? `
+      ${LMS.deptOnly() ? link("department.html","session","Department","department") + (LMS.isTeamLead && LMS.isTeamLead() ? link("grades.html","grades","Grades","grades") + link("sessions.html","cal","Sessions","sessions") : "") : LMS.isExisting() ? `
       ${link("dashboard.html","exam","Simulations","dashboard")}
       ${C.calendar.link ? link(C.calendar.link,"cal","Training calendar","cal",true) : ""}
       ${link("grades.html","grades","Grades","grades")}
+      ${LMS.isTeamLead && LMS.isTeamLead() ? link("sessions.html","cal","Sessions","sessions") : ""}
       ${link("library.html","book","Library","library")}
       ${link("department.html","session","Department","department")}` : `
       ${link("dashboard.html","home","Dashboard","dashboard")}
       ${LMS.hasAccess("general") ? link("dashboard.html?view=general","exam","Simulations","general") : ""}
       ${C.calendar.link ? link(C.calendar.link,"cal","Training calendar","cal",true) : ""}
       ${link("grades.html","grades","Grades","grades")}
+      ${LMS.isTeamLead && LMS.isTeamLead() ? link("sessions.html","cal","Sessions","sessions") : ""}
       ${LMS.hasAccess("general") ? link("library.html","book","Library","library") : ""}
       ${link("department.html","session","Department","department")}`}`}
     </ul>

@@ -212,16 +212,20 @@ async function load(passcode){
    Practice shows the best try; every try is in the log below. */
 const SIMV = "__sims";
 let LASTB = [], SIMDATA = null, SIMTEAM = "", SIMQ = "", SIMSHOWHID = false;
+/* Team Leads (Access "Team Lead", not admins): only this Simulations view, for the people in the teams they lead (teamSims in Code.gs), plus My grades. */
+const TL = !LMS.isAdmin() && !!(LMS.isTeamLead && LMS.isTeamLead());
+const tlSelect = sel => `<select id="bf" aria-label="View"><option value="${SIMV}" ${sel === SIMV ? "selected" : ""}>Simulations</option><option value="__mine" ${sel === "__mine" ? "selected" : ""}>My grades</option></select>`;
+const tlWire = () => { const b = $("bf"); if (b) b.onchange = () => b.value === "__mine" ? loadMine() : renderSims(); };
 const bfSelect = (batches, sel) => `<select id="bf" aria-label="Batch"><option value="">All batches</option><option value="${SIMV}" ${sel === SIMV ? "selected" : ""}>Simulations (everyone)</option>${batches.map(b=>`<option value="${esc(b)}" ${b===sel?"selected":""}>Batch ${esc(b)}</option>`).join("")}</select>`;
 async function renderSims(){
-  const top = `<div class="top"><div><h1>Grades</h1><p class="muted">Simulations: everyone who uses the sims, any batch or none. Practice is logged, not graded.</p></div></div>
-    <div class="bar"><button class="btn sm" id="refresh">Refresh</button>${bfSelect(LASTB, SIMV)}<span id="tmSlot"></span></div>`;
-  const wire = () => { $("bf").onchange = render; $("refresh").onclick = () => { SIMDATA = null; load(sessionStorage.getItem("amhub.adminpc") || "").then(() => { if ($("bf")) { $("bf").value = SIMV; render(); } }); }; };
+  const top = `<div class="top"><div><h1>Grades</h1><p class="muted">${TL ? "Simulations: the people in your team. Practice is logged, not graded." : "Simulations: everyone who uses the sims, any batch or none. Practice is logged, not graded."}</p></div></div>
+    <div class="bar"><button class="btn sm" id="refresh">Refresh</button>${TL ? tlSelect(SIMV) : bfSelect(LASTB, SIMV)}<span id="tmSlot"></span></div>`;
+  const wire = () => { if (TL) { tlWire(); $("refresh").onclick = () => { SIMDATA = null; renderSims(); }; return; } $("bf").onchange = render; $("refresh").onclick = () => { SIMDATA = null; load(sessionStorage.getItem("amhub.adminpc") || "").then(() => { if ($("bf")) { $("bf").value = SIMV; render(); } }); }; };
   if (!SIMDATA) {
     $("app").innerHTML = top + '<p class="muted">Loading the Sim log…</p>'; wire();
-    const r = await LMS.adminTracking(true).catch(() => null);
+    const r = await (TL ? LMS.teamSims() : LMS.adminTracking(true)).catch(() => null);
     if (!r || !r.ok) { $("app").innerHTML = top + '<p class="muted">Couldn\'t load the Sim log. Code.gs may need redeploying.</p>'; wire(); return; }
-    SIMDATA = r; await LMS.loadSettings().catch(() => {});
+    SIMDATA = r; if (TL) DATA = { people: r.people || [], grades: r.grades || [], progress: r.progress || [] }; await LMS.loadSettings().catch(() => {});
     if (!$("bf") || $("bf").value !== SIMV) return;
   }
   const lc = v => String(v || "").toLowerCase(), bn = v => (v === "" || v == null) ? "" : String(v).replace(/^'/, "").padStart(6, "0");
@@ -235,7 +239,7 @@ async function renderSims(){
   const live = {}; (DATA.progress || []).forEach(r => { const e = lc(r.Email), id = String(r["Item ID"]), st = live[e] = live[e] || new Set(); id.startsWith("UNDO:") ? st.delete(id.slice(5)) : st.add(id); });
   const grades = (DATA.grades || []).filter(r => byId[r["Exam ID"]]).map(r => ({ ...r, Email: lc(r.Email), p: pct(r) }));
   const simIds = new Set(ITEMS.map(it => it.id));
-  const people = [...new Set([
+  const people = TL ? (DATA.people || []).map(p => lc(p.email)).filter(e => e && !isAdm(e)) : [...new Set([
     ...log.map(r => r.Email), ...grades.map(r => r.Email),
     ...Object.keys(live).filter(e => [...live[e]].some(id => simIds.has(id))),
     ...(DATA.people || []).filter(p => p.active && ((p.access || []).some(a => /^general$/i.test(a)) || bn(p.batch) === "000002")).map(p => lc(p.email)),
@@ -246,7 +250,7 @@ async function renderSims(){
   const teams = [...new Set(people.map(teamOf).filter(Boolean))].sort();
   if (SIMTEAM && SIMTEAM !== "__none" && !teams.includes(SIMTEAM)) SIMTEAM = "";
   const inTeam = e => !SIMTEAM || (SIMTEAM === "__none" ? !teamOf(e) : teamOf(e) === SIMTEAM);
-  const hid = e => LMS.setting("simHide." + e, "") === "on";   // hidden from this view by an admin (Settings simHide.<email>)
+  const hid = e => !TL && LMS.setting("simHide." + e, "") === "on";   // hidden from this view by an admin (Settings simHide.<email>)
   const nHid = people.filter(hid).length;
   const list = people.filter(inTeam).filter(e => SIMSHOWHID || !hid(e)).sort((a, b) => nm(a).localeCompare(nm(b)));
   const done = (e, id) => (live[e] && live[e].has(id)) || log.some(r => r.Email === e && r["Item ID"] === id);
@@ -263,7 +267,7 @@ async function renderSims(){
   const KIND_SHORT = { lecture:"Guided demo", practice:"Practice", exam:"Sim exam" }, KIND_TXT = { lecture:"Guided demo: done or not", practice:"Practice: best try (not graded)", exam:"Graded sim exam: best score" };
   const itemCell = (e, it) => it.kind === "practice" ? pracCell(e, it) : it.kind === "exam" ? exCell(e, it) : done(e, it.id) ? '<span class="pill pass">✓</span>' : '<span class="pill none">—</span>';
   const rowsAll = list.map(e => { const dn = ITEMS.filter(it => didIt(e, it)), n = dn.length, t = lastAt(e);
-    return { e, html: `<tr${hid(e) ? ' style="opacity:.55"' : ""}><td><b>${esc(nm(e))}</b><div class="small muted">${esc(e)}</div><button data-shide="${esc(e)}" style="display:block;margin-top:3px;padding:0;border:0;background:none;font:inherit;font-size:12px;color:var(--ink-3);text-decoration:underline;cursor:pointer">${hid(e) ? "Unhide" : "Hide from this list"}</button></td><td>${esc(teamOf(e) || "—")}</td><td>${esc(batchOf(e) || "—")}</td>
+    return { e, html: `<tr${hid(e) ? ' style="opacity:.55"' : ""}><td><b>${esc(nm(e))}</b><div class="small muted">${esc(e)}</div>${TL ? "" : `<button data-shide="${esc(e)}" style="display:block;margin-top:3px;padding:0;border:0;background:none;font:inherit;font-size:12px;color:var(--ink-3);text-decoration:underline;cursor:pointer">${hid(e) ? "Unhide" : "Hide from this list"}</button>`}</td><td>${esc(teamOf(e) || "—")}</td><td>${esc(batchOf(e) || "—")}</td>
       <td>${n ? `<span class="pill pass" data-tip="${esc(dn.map(it => "✓ " + it.label).join("\n"))}">${n} done</span>` : '<span class="pill none">—</span>'}</td>
       ${ITEMS.map(it => `<td>${itemCell(e, it)}</td>`).join("")}
       <td class="small muted" style="white-space:nowrap">${t ? esc(when(new Date(t).toISOString())) : "—"}</td></tr>` }; });
@@ -636,7 +640,7 @@ function render(){
 async function loadMine(){
   const email = (LMS.user() || {}).email || "", cacheKey = "amacademy.cache.mygrades." + email;
   let cached = null; try { cached = JSON.parse(localStorage.getItem(cacheKey) || "null"); MINE_MAN = JSON.parse(localStorage.getItem(cacheKey + ".manual") || "[]"); } catch(e){}
-  if (cached) drawMine(cached, "Updating…"); else $("app").innerHTML = '<h1>My grades</h1><p class="muted">Loading your grades. This can take a few seconds…</p>';
+  if (cached) drawMine(cached, "Updating…"); else { $("app").innerHTML = (TL ? `<div class="bar" style="margin-top:0">${tlSelect("__mine")}</div>` : "") + '<h1>My grades</h1><p class="muted">Loading your grades. This can take a few seconds…</p>'; if (TL) tlWire(); }
   const res = await LMS.myGrades();
   if (res && res.ok) { MINE_MAN = res.manual || []; try { localStorage.setItem(cacheKey, JSON.stringify(res.grades)); localStorage.setItem(cacheKey + ".manual", JSON.stringify(MINE_MAN)); } catch(e){} drawMine(res.grades, ""); return; }
   if (cached) drawMine(cached, "Couldn't refresh just now, so this may be out of date.", true);
@@ -662,11 +666,13 @@ function drawMine(grades, note, retry){
       ${rows.map(r=>{ const p = pct(r); return `<tr><td>${esc(when(r.Timestamp))}</td><td>${esc(nice(r["Exam ID"]))}</td><td>${esc(r.Attempt)}</td><td>${esc(r.Score)}/${esc(r.Max)}${p!=null?` (${p}%)`:""}</td><td>${pill(r)}</td><td class="small muted">${esc(honorOf(r))}</td></tr>`; }).join("")}
     </tbody></table></div>` : ""}`;
   const rb = $("retryMine"); if (rb) rb.onclick = e => { e.preventDefault(); loadMine(); };
+  if (TL) { $("app").insertAdjacentHTML("afterbegin", `<div class="bar" style="margin-top:0">${tlSelect("__mine")}</div>`); tlWire(); }
 }
 
 if (LMS.requireSignIn()) {
   renderSide("grades");
   if (!LMS.config.backendUrl) { $("app").innerHTML = '<h1>Grades</h1><p class="muted">The Google Sheet isn\'t connected yet (backendUrl in shared/lms.js).</p>'; }
+  else if (TL) { renderSims(); }   // Team Leads: their team's Simulations view first
   else if (!LMS.isAdmin()) { loadMine(); }
   else { let pc=""; try { pc = sessionStorage.getItem("amhub.adminpc") || ""; } catch(e){} load(pc); }
 }

@@ -130,7 +130,8 @@ window.LMS_CONFIG = {
     if (C.demo || !C.backendUrl || !currentUser()) return Promise.resolve(false);
     const email = currentUser().email;
     if (Date.now() - read("lastsync." + email, 0) < 20000) return Promise.resolve(false);   // synced a moment ago (another page): use the saved copy
-    return send("myProgress", {}, { retry:true }).then(res => {
+    let visit = 0; try { if (!sessionStorage.getItem(`${KEY}.visit`)) { sessionStorage.setItem(`${KEY}.visit`, "1"); visit = 1; } } catch(e){}   // first page of this tab/window: logged as a visit (Login tracker)
+    return send("myProgress", visit ? { visit:1 } : {}, { retry:true }).then(res => {
       if (!res || !res.ok) return false;
       write("lastsync." + email, Date.now());
       const su = storedUser();
@@ -145,6 +146,8 @@ window.LMS_CONFIG = {
       (res.done || []).forEach(id => { merged[id] = { ...(local[id] || {}), status:"done", updated:(local[id] && local[id].updated) || 0 }; });
       Object.entries(res.results || {}).forEach(([id, r]) => { merged[id] = r; });
       Object.entries(local).forEach(([id, r]) => { if (!merged[id] && now - (r.updated || 0) < 60000) merged[id] = r; });   // very recent local change the Sheet may not have yet
+      Object.entries(res.simBest || {}).forEach(([id, b]) => { const m = merged[id] || { status:"done", updated:0 }, l = local[id] || {};   // best practice try (Sim log); keep a newer local best
+        merged[id] = { ...m, best: Math.max(Number(b.p) || 0, Number(l.best) || 0), tries: Math.max(Number(b.n) || 0, Number(l.tries) || 0) }; });
       const changed = JSON.stringify(merged) !== JSON.stringify(local);
       write(key, merged);
       return changed;
@@ -331,6 +334,8 @@ window.LMS_CONFIG = {
       if (isPreview()) return Promise.resolve({ status:"done" });
       const p = LMS.progress(), prev = p[id] || {};
       p[id] = { ...prev, status:"done", updated:Date.now() };
+      const ti = tryInfo || {};
+      if (ti.score != null && ti.max) { const pc = Math.round(ti.score / ti.max * 1000) / 10; p[id].best = Math.max(Number(prev.best) || 0, pc); p[id].tries = (Number(prev.tries) || 0) + 1; }   // practice: best try, shown on the Simulations tiles
       write(progressKey(), p);
       send("complete", { id });
       if (onSimPage() && (tryInfo || !(LMS._logged = LMS._logged || {})[id])) { if (!tryInfo) LMS._logged[id] = 1; LMS.simLog(id, tryInfo || {}); }   // every finished demo / practice try goes to the Sim log tab too (a demo's last step: once per page load)
@@ -392,6 +397,8 @@ window.LMS_CONFIG = {
     },
     /** Admin only: sign-ins and first visits of the day (Logins tab) as [time, email, "signin"|"active"]; with sims, every Sim log row too. */
     adminTracking(sims){ return send("adminTracking", { sims:!!sims }, { retry:true }); },
+    teamSims(logins){ return send("teamSims", { logins:!!logins }, { retry:true }); },   // Team Leads: their teams' sim activity (Grades > Simulations), or with logins=true their logins (Sessions)
+    isTeamLead(){ return LMS.hasAccess("team lead"); },
     /** Admin only: every old hub Yes/No reply (Sessions tab; from before replies moved to Google Calendar). */
     adminRsvps(){ return send("adminRsvps", {}, { retry:true }); },
 

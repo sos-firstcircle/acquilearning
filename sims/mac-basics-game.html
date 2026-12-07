@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mac Basics Challenge | Acquisition Learning Hub</title>
+<link rel="stylesheet" href="../shared/theme.css">
+<script src="../shared/lms.js"></script>
+<style>
+  :root{--g-bg:#0A3D49}
+  body{height:auto;background:#0E2F36;color:#fff;font-family:var(--font, system-ui, sans-serif)}
+  .wrap{max-width:980px;margin:0 auto;padding:16px 16px 40px}
+  .top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+  .top a{color:#8FD3E0;font-size:14px;font-weight:600;text-decoration:none}
+  .top .sp{flex:1}
+  .pill{background:rgba(255,255,255,.12);border-radius:999px;padding:4px 12px;font-size:13px;font-weight:700}
+  .dots{display:flex;gap:5px;margin:0 0 10px;flex-wrap:wrap}
+  .dots i{width:26px;height:8px;border-radius:5px;background:rgba(255,255,255,.18)}
+  .dots i.done{background:#2BB3A8}.dots i.cur{background:#F5B83D}
+  .card{background:#fff;color:var(--ink,#16323A);border-radius:16px;padding:22px 26px}
+  .card h1{margin:0 0 6px;font-size:26px;color:var(--deep,#0A3D49)}
+  .card h2{margin:0 0 4px;font-size:20px;color:var(--deep,#0A3D49)}
+  .card p{margin:6px 0;line-height:1.5}
+  .btn{border:0;border-radius:10px;padding:11px 20px;font:inherit;font-weight:700;font-size:15px;background:var(--teal,#2BB3A8);color:#fff;cursor:pointer}
+  .btn:hover{background:var(--teal-dark,#1E8C83)}
+  .btn.ghost{background:#EAF1F2;color:var(--deep,#0A3D49)}
+  .btn:disabled{opacity:.5;cursor:default}
+  .ask{background:#fff;color:var(--ink,#16323A);border-radius:14px;padding:12px 18px;margin-bottom:10px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+  .ask .q{flex:1;min-width:240px;font-size:22px;font-weight:700;line-height:1.3}.ask .q .sub{display:block;font-size:14px;font-weight:400;color:#456;margin-top:3px}
+  .ask .q b.t{display:block;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--teal-dark,#1E8C83);margin-bottom:2px}
+  .hm{position:fixed;inset:0;background:rgba(5,25,30,.72);z-index:50;display:grid;place-items:center;padding:12px}
+  .hm .bx{background:#fff;color:#16323A;border-radius:14px;width:min(1120px,100%);max-height:100%;overflow:auto;padding:14px 16px}
+  .hm .ht{font-size:16px;font-weight:600;margin:0 0 8px;display:flex;gap:12px;align-items:center}.hm .ht span{flex:1}
+  .hm iframe{width:100%;height:min(600px,calc(100vh - 110px));border:0;border-radius:10px;background:#0E2F36}
+  kbd{background:#fff;border:1px solid #C9D5D7;border-bottom-width:2px;border-radius:5px;padding:1px 7px;font:600 13px system-ui;color:#16323A}
+  /* the Mac desktop */
+  .mac{border-radius:14px;overflow:hidden;background:#EEF3F4;border:2px solid #CFDBDD;position:relative;user-select:none}
+  .mbar{height:26px;background:rgba(255,255,255,.35);backdrop-filter:blur(8px);display:flex;gap:16px;align-items:center;padding:0 14px;font-size:13px;color:#111;font-weight:600}
+  .mbar .ap{font-size:15px}
+  #desk{position:relative;height:330px;overflow:hidden}
+  .dock{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);background:rgba(255,255,255,.35);border-radius:16px;padding:6px 10px;display:flex;gap:8px;z-index:3}
+  .dock span{width:38px;height:38px;border-radius:9px;display:grid;place-items:center;font-size:20px;background:#fff}
+  .win{position:absolute;background:#fff;color:#16323A;border-radius:10px;border:1px solid #C5D2D5;box-shadow:0 4px 14px rgba(0,0,0,.15);overflow:hidden;user-select:text}
+  .win .tb{height:28px;background:#E9EDEF;display:flex;align-items:center;gap:7px;padding:0 10px;font-size:12px;font-weight:700;color:#456}
+  .win .tb .d{width:12px;height:12px;border-radius:50%;display:inline-block;cursor:pointer}
+  .win .bd{padding:14px 16px;font-size:14px;line-height:1.6}
+  .ic{position:absolute;width:92px;text-align:center;font-size:13px;font-weight:600;color:#16323A;cursor:default}
+  .ic .g{font-size:42px;line-height:1.1;display:block}
+  .ic.sel .g,.ic.sel{background:#D5E6F7;border-radius:8px}
+  .ic.over{outline:2px dashed #F5B83D;border-radius:8px}
+  .fd{display:flex;height:240px;font-size:13px}.fd .sb{width:150px;background:#EEF1F3;padding:10px;border-right:1px solid #D8E2E4;line-height:2}.fd .sb b{font-size:11px;color:#789;text-transform:uppercase}.fd .sb .on{background:#D5E6F7;border-radius:5px;padding-left:4px}
+  .fl2{flex:1}.fl2 .hd,.fl2 .fr{display:grid;grid-template-columns:2fr 1.4fr .8fr;padding:6px 12px}.fl2 .hd{color:#789;font-size:12px;border-bottom:1px solid #E3EAEC}.fl2 .fr{cursor:default}.fl2 .fr:nth-child(even){background:#F6F9FA}.fl2 .fr.sel{background:#1E6FE8;color:#fff}
+  .fl2 .fr input.ed{font:inherit;color:#000;background:#fff;border:2px solid #6FA8FF;border-radius:3px;padding:0 3px;width:70%}
+  .tgt{background:#FFF3C4;border-radius:3px;border-bottom:2px dotted #E0A400}
+  textarea.f{width:100%;height:96px;border:1px solid #CBD5D7;border-radius:8px;padding:8px 10px;font:14px/1.5 system-ui;resize:none;box-sizing:border-box;user-select:text}
+  .cmenu{position:absolute;background:#f3f3f3;border:1px solid #bbb;border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.35);padding:4px;font-size:13px;color:#111;z-index:9;min-width:150px}
+  .cmenu div{padding:4px 12px;border-radius:5px;cursor:default}.cmenu div:hover{background:#2F6FEB;color:#fff}
+  .ovl{position:absolute;inset:0;display:grid;place-items:center;z-index:8;background:rgba(0,0,0,.25)}
+  .ovl .box{background:rgba(255,255,255,.92);color:#16323A;border-radius:14px;padding:16px 22px;font-size:15px;font-weight:600;text-align:center}
+  .list{height:230px;overflow:auto;border:1px solid #D8E2E4;border-radius:8px}
+  .list div{padding:6px 12px;border-bottom:1px solid #EEF2F3;font-size:13px}
+  .toast{position:absolute;left:50%;top:10px;transform:translateX(-50%);background:#16323A;color:#fff;border-radius:999px;padding:7px 16px;font-size:13px;font-weight:600;z-index:12;opacity:0;transition:opacity .2s;pointer-events:none}
+  .toast.on{opacity:1}.toast.ok{background:#1E8C4B}.toast.no{background:#B3243A}
+  /* on-screen keyboard */
+  .kb{background:#1A4650;border-radius:12px;padding:10px 12px;margin-top:10px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+  .kb .lbl{font-size:12px;color:#9FC6CE;margin-right:6px;flex:1 1 100%}
+  .kb button{border:0;border-bottom:3px solid #0B2A31;background:#EAF1F2;color:#16323A;border-radius:7px;min-width:42px;height:38px;font:700 14px system-ui;cursor:pointer;padding:0 10px}
+  .kb button.mod.on{background:#F5B83D}
+  .kb button:active{transform:translateY(1px)}
+  .kb .gap{width:10px}
+  .fine{font-size:12px;color:#9FC6CE;margin-top:8px}
+  .rows{width:100%;border-collapse:collapse;margin-top:10px;font-size:14px}
+  .rows td{border-bottom:1px solid #E3EAEC;padding:6px 8px}.rows td:last-child{text-align:right;white-space:nowrap}
+  .big{font-size:46px;font-weight:800;color:var(--teal-dark,#1E8C83);line-height:1}
+  .pass{color:#1E8C4B}.fail{color:#B3243A}
+  .conf{position:absolute;top:-10px;width:9px;height:14px;border-radius:2px;z-index:11;animation:fall 1.3s ease-in forwards}
+  @keyframes fall{to{transform:translateY(420px) rotate(540deg);opacity:0}}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+if (!LMS.requireSignIn()) throw 0;
+const EXAM_ID = "d1-mac-basics-game", PASS = 100, PTS = 10;
+const PREVIEW = LMS.preview();
+const BACK = PREVIEW ? "../exams.html" : "../dashboard.html";
+const SENTENCE = "Always greet the client by name and confirm the best time to talk.";
+
+/* ---------- state ---------- */
+let L = 0, wrong = 0, hints = 0, res = [], armed = null, clip = "", held = {};
+
+/* ---------- scenes: one per level ----------
+   scene(): HTML inside #desk.  start(ctx): wire the level. ctx.pass(), ctx.bad(msg), ctx.onKey = fn(combo) get called for key combos.
+   Combos look like "meta+c", "meta+shift+4", "meta+tab", "meta+space", "meta+a", "meta+z", "delete". */
+const LEVELS = [
+  { skill: "Right-click", demo: "right", ask: "Right-click <b>Client list.txt</b>", hint: "Rest two fingers on the trackpad and press down. No luck? Hold Control (bottom left of the keyboard) and click the file.",
+    scene: () => `<div class="ic" id="f" style="left:60px;top:60px"><span class="g">📄</span>Client list.txt</div><div class="ic" style="left:200px;top:60px"><span class="g">📁</span>Documents</div>`,
+    start(c){ const f = $("#f"), open = e => { e.preventDefault(); menu(e, ["Open","Copy","Rename","Move to Bin"]); c.pass("That's the right-click menu."); };
+      f.addEventListener("contextmenu", open);
+      f.addEventListener("auxclick", e => { if (e.button === 2) open(e); });
+      f.addEventListener("mousedown", e => { if (e.button === 0 && e.ctrlKey) open(e); });
+      $("#desk").addEventListener("contextmenu", e => { e.preventDefault(); if (!e.target.closest("#f")) c.bad("Right-click on the file itself."); }); } },
+  { skill: "Double-click", demo: "click", ask: "Double-click the <b>Training</b> folder", hint: "Two quick taps on the trackpad, close together.",
+    scene: () => `<div class="ic" id="f" style="left:60px;top:60px"><span class="g">📁</span>Training</div>`,
+    start(c){ $("#f").addEventListener("click", e => { $("#f").classList.add("sel"); }); $("#f").addEventListener("dblclick", () => c.pass("Opened. Folders and files open with a double-click.")); } },
+  { skill: "Select text", demo: "select", ask: "Select the <b>yellow sentence</b>", hint: "Press and hold the trackpad, slide to the end of the yellow sentence, then release.",
+    scene: () => docWin(`<span class="tgt" id="tg">${SENTENCE}</span>`),
+    start(c){ const tg = $("#tg"); document.addEventListener("mouseup", function h(){ setTimeout(() => { const s = String(getSelection()).trim();
+        if (!s) return; if (s.length >= SENTENCE.length * .85 && tg.textContent.includes(s.slice(0, 12))) { document.removeEventListener("mouseup", h); c.pass("Selected. The text is now highlighted blue."); } else c.bad("Select the whole yellow sentence."); }, 0); }); } },
+  { skill: "Copy and paste", demo: "cp", ask: "Copy this text into the field", hint: "⌘ is the Command key next to the space bar. Hold it and tap C. Then click inside the field so the cursor blinks, hold ⌘ and tap V.",
+    scene: () => `<div class="win" style="left:50px;top:50px;width:400px">${tb("Copy this")}<div class="bd"><span class="tgt" id="tg">${SENTENCE}</span></div></div><div class="win" style="left:490px;top:50px;width:400px">${tb("Paste here")}<div class="bd"><textarea class="f" id="ta" placeholder="Paste here"></textarea></div></div>`,
+    start(c){ const r = document.createRange(); r.selectNodeContents($("#tg")); const s = getSelection(); s.removeAllRanges(); s.addRange(r); let copied = false;
+      c.onKey = k => { if (k === "meta+c") { clip = SENTENCE; copied = true; toast("Copied. Now click the field and paste.", ""); return; }
+        if (k !== "meta+v") return c.bad("Use ⌘ + C to copy, then ⌘ + V to paste.");
+        if (!copied) return c.bad("Copy first: ⌘ + C.");
+        const ta = $("#ta"); if (document.activeElement !== ta) return c.bad("Click inside the field first.");
+        ta.value += clip; c.pass("Pasted."); }; } },
+  { skill: "Drag and drop", demo: "drag", ask: "Drag <b>Client list.txt</b> into <b>Documents</b>", hint: "Press and hold on the file, slide it over the folder (it lights up), then release.",
+    scene: () => `<div class="ic" id="f" draggable="true" style="left:60px;top:60px"><span class="g">📄</span>Client list.txt</div><div class="ic" id="d" style="left:360px;top:130px"><span class="g">📁</span>Documents</div>`,
+    start(c){ const d = $("#d"); $("#f").addEventListener("dragstart", e => e.dataTransfer.setData("text/plain", "f"));
+      d.addEventListener("dragover", e => { e.preventDefault(); d.classList.add("over"); }); d.addEventListener("dragleave", () => d.classList.remove("over"));
+      d.addEventListener("drop", e => { e.preventDefault(); d.classList.remove("over"); $("#f").remove(); c.pass("Dropped inside Documents."); });
+      $("#desk").addEventListener("drop", e => { if (!e.target.closest("#d")) { e.preventDefault(); c.bad("Drop it on the Documents folder."); } }); $("#desk").addEventListener("dragover", e => e.preventDefault()); } },
+  { skill: "Scroll", demo: "scroll", ask: "Scroll to the bottom of the list", hint: "Two fingers on the trackpad, slide them upward. Keep going until you see 'The end'.",
+    scene: () => `<div class="win" style="left:280px;top:20px;width:380px">${tb("Contacts")}<div class="bd"><div class="list" id="ls">${Array.from({length:40}, (_, i) => `<div>${i === 39 ? "<b>The end</b>" : "Contact " + (i + 1)}</div>`).join("")}</div></div></div>`,
+    start(c){ const ls = $("#ls"); ls.addEventListener("scroll", () => { if (ls.scrollTop + ls.clientHeight >= ls.scrollHeight - 3) c.pass("You reached the bottom."); }); } },
+  { skill: "Select all", demo: "all", ask: "Select everything in the box", hint: "Click inside the box, then hold ⌘ and tap A.",
+    scene: () => `<div class="win" style="left:170px;top:14px;width:600px">${tb("Notes")}<div class="bd"><textarea class="f" id="ta" style="height:250px">${Array.from({length:60}, (_, i) => "Client " + (i + 1) + ": Santos Trading, next call Friday 10am, send the requirements list").join("\n")}</textarea></div></div>`,
+    start(c){ const t = $("#ta"), all = () => t.selectionStart <= 80 && t.selectionEnd >= t.value.length - 80; let told = false;
+      const check = () => setTimeout(() => { if (!told && all()) { told = true; toast("Great job! Now try the shortcut: ⌘ + A", "ok", 4500); } }, 0);
+      document.addEventListener("mouseup", check); t.addEventListener("select", check);
+      c.onKey = k => { if (k === "meta+a") { t.focus(); t.select(); c.pass("Everything is selected."); } else c.bad("Select all is ⌘ + A."); }; } },
+  { skill: "Select some files", demo: "multi", ask: "Select only the <b>select me!</b> files", hint: "Hold ⌘ (Command) and click each 'select me!' file. Keep holding ⌘ so the first one stays selected.",
+    scene: () => `<div class="win" style="left:110px;top:30px;width:720px">${tb("Documents")}<div class="fd"><div class="sb"><b>Favorites</b><div>🕘 Recents</div><div>🚀 Applications</div><div>🖥️ Desktop</div><div class="on">📁 Documents</div><div>⬇️ Downloads</div></div>
+      <div class="fl2"><div class="hd"><span>Name</span><span>Date Modified</span><span>Size</span></div>${[["dont select me",0],["select me!",1],["dont select me",0],["select me!",1]].map(([t, ok]) => `<div class="fr" data-ok="${ok}"><span>📄 ${t}</span><span>Today, 9:41 AM</span><span>${ok ? "24 KB" : "18 KB"}</span></div>`).join("")}</div></div></div>`,
+    start(c){ const rows = [...document.querySelectorAll(".fr")]; rows.forEach(el => el.addEventListener("click", e => {
+        if (e.metaKey || e.ctrlKey) el.classList.toggle("sel"); else { rows.forEach(x => x.classList.remove("sel")); el.classList.add("sel"); if (el.dataset.ok === "1") toast("Hold ⌘ and click the other one too.", ""); }
+        if (rows.some(x => x.classList.contains("sel") && x.dataset.ok !== "1")) return c.bad("Not that one! Only the 'select me!' files.");
+        if (rows.every(x => x.classList.contains("sel") === (x.dataset.ok === "1"))) c.pass("Hold ⌘ to pick files that are not next to each other."); })); } },
+  { skill: "New folder", demo: "newf", ask: "Make a new folder", hint: "Right-click on empty space in the window (two fingers, or hold ⌃ Control and click), then choose New Folder.",
+    scene: () => fscene(),
+    start(c){ const st = finder([{n:"Client list.txt"},{n:"Notes.txt"}]), fl = $("#fl");
+      fl.addEventListener("click", e => { const r = e.target.closest(".fr"); st.sel = r ? +r.dataset.i : -1; st.draw(); });
+      rclick(fl, e => { const r = e.target.closest(".fr");
+        if (r) { st.sel = +r.dataset.i; st.draw(); ctx(e, ["Open","Copy","Rename","Move to Trash"], () => c.bad("That menu is for a file. Right-click the empty space.")); }
+        else ctx(e, ["New Folder","Get Info","Change Desktop Background"], t => { if (t === "New Folder") { st.files.push({n:"untitled folder", ic:"📁", sz:"--"}); st.draw(); c.pass("New folder created."); } else c.bad("Pick New Folder."); }); }); } },
+  { skill: "Rename a file", demo: "rename", ask: "Rename <b>Client list.txt</b> to <b>Final list.txt</b>", hint: "Click the file, press Return, type the new name, then press Return again. Right-click and Rename also works.",
+    scene: () => fscene(),
+    start(c){ const st = finder([{n:"Client list.txt"},{n:"Notes.txt"}]), fl = $("#fl");
+      const begin = i => { st.sel = i; st.edit = i; st.draw(); const inp = fl.querySelector("input"); inp.focus(); inp.select();
+        inp.addEventListener("keydown", e => { if (e.key !== "Enter") return; e.preventDefault(); const v = inp.value.trim();
+          if (i !== 0) return c.bad("Rename Client list.txt, not this one.");
+          if (v === "Final list.txt") { st.files[i].n = v; st.edit = -1; st.draw(); c.pass("Renamed."); } else c.bad("Type exactly: Final list.txt"); }); };
+      fl.addEventListener("click", e => { if (e.target.closest("input")) return; const r = e.target.closest(".fr"); st.sel = r ? +r.dataset.i : -1; st.edit = -1; st.draw(); });
+      rclick(fl, e => { const r = e.target.closest(".fr"); if (!r) return; st.sel = +r.dataset.i; st.draw();
+        ctx(e, ["Open","Copy","Rename","Move to Trash"], t => t === "Rename" ? begin(st.sel) : c.bad("Pick Rename.")); });
+      document.addEventListener("keydown", e => { if (armed !== c || e.key !== "Enter" || st.edit >= 0 || e.target.tagName === "INPUT") return; e.preventDefault(); if (st.sel < 0) return c.bad("Click the file first."); begin(st.sel); }); } },
+  { skill: "Preview a file", demo: "prev", ask: "Preview <b>Client list.txt</b> without opening it", hint: "Click the file once, then press the space bar. Press space again to close the preview.",
+    scene: () => fscene(),
+    start(c){ const st = finder([{n:"Client list.txt"},{n:"Notes.txt"}]), fl = $("#fl");
+      fl.addEventListener("click", e => { const r = e.target.closest(".fr"); st.sel = r ? +r.dataset.i : -1; st.draw(); });
+      document.addEventListener("keydown", e => { if (armed !== c || e.code !== "Space") return; e.preventDefault(); if (st.sel !== 0) return c.bad("Click Client list.txt first, then press space.");
+        ovl("<div style='font-size:54px'>📄</div>Client list.txt<br><span style='font-weight:400'>This is Quick Look. Press space again to close.</span>"); c.pass("Quick Look shows a file without opening it."); }); } },
+  { skill: "Delete a file", demo: "del", ask: "Delete <b>old draft.txt</b>", hint: "Click the file, then hold ⌘ and press delete. Right-click and Move to Trash also works.",
+    scene: () => fscene(),
+    start(c){ const st = finder([{n:"Client list.txt"},{n:"old draft.txt"},{n:"Notes.txt"}]), fl = $("#fl");
+      const gone = () => { st.files.splice(1, 1); st.sel = -1; st.draw(); c.pass("Moved to the Trash. You can still get it back from there."); };
+      fl.addEventListener("click", e => { const r = e.target.closest(".fr"); st.sel = r ? +r.dataset.i : -1; st.draw(); });
+      rclick(fl, e => { const r = e.target.closest(".fr"); if (!r) return; st.sel = +r.dataset.i; st.draw();
+        ctx(e, ["Open","Copy","Rename","Move to Trash"], t => t === "Move to Trash" ? (st.sel === 1 ? gone() : c.bad("That is not old draft.txt.")) : c.bad("Pick Move to Trash.")); });
+      c.onKey = k => { if (k !== "meta+delete") return c.bad(k === "delete" ? "Hold ⌘ too: ⌘ + delete." : "Delete a file is ⌘ + delete.");
+        if (st.sel < 0) return c.bad("Click old draft.txt first."); if (st.sel !== 1) return c.bad("That is not old draft.txt."); gone(); }; } },
+  { skill: "Compress to zip", demo: "zip", ask: "Compress <b>Client list.txt</b> into a zip file", hint: "Right-click the file (two fingers, or ⌃ Control + click) and choose Compress.",
+    scene: () => fscene(),
+    start(c){ const st = finder([{n:"Client list.txt"},{n:"Notes.txt"}]), fl = $("#fl");
+      fl.addEventListener("click", e => { const r = e.target.closest(".fr"); st.sel = r ? +r.dataset.i : -1; st.draw(); });
+      rclick(fl, e => { const r = e.target.closest(".fr"); if (!r) return; st.sel = +r.dataset.i; st.draw(); const nm = st.files[st.sel].n;
+        ctx(e, ["Open","Quick Look","Copy","Rename","Compress “" + nm + "”","Move to Trash"], t => { if (!t.startsWith("Compress")) return c.bad("Pick Compress.");
+          if (st.sel !== 0) return c.bad("Compress Client list.txt."); st.files.push({n:"Client list.txt.zip", ic:"🗜️", sz:"9 KB"}); st.draw(); c.pass("A zip is smaller and easy to send."); }); }); } },
+  { skill: "Undo", demo: "undo", ask: "Press <b>delete</b>, then undo it", hint: "First the delete key (top right of the keyboard). Then hold ⌘ and tap Z.",
+    scene: () => `<div class="win" style="left:170px;top:30px;width:600px">${tb("Notes")}<div class="bd"><textarea class="f" id="ta">Client: Santos Trading\nNext call: Friday 10am\nSend the requirements list</textarea></div></div>`,
+    start(c){ const t = $("#ta"), back = t.value; t.focus(); t.select(); let gone = false;
+      t.addEventListener("keydown", e => { if (e.key === "Backspace" || e.key === "Delete") { e.preventDefault(); t.value = ""; gone = true; toast("All gone! Now undo.", ""); } });
+      c.onKey = k => { if (k === "delete") { t.value = ""; gone = true; toast("All gone! Now undo.", ""); }
+        else if (k === "meta+z") { if (!gone) return c.bad("Press delete first, then undo."); t.value = back; c.pass("Back! ⌘ + Z saves you from mistakes."); }
+        else c.bad("Press delete, then ⌘ + Z."); }; } },
+  { skill: "Close a window", demo: "close", ask: "Close this window", hint: "Click the red dot at the top left of the window.",
+    scene: () => `<div class="win" id="w" style="left:210px;top:50px;width:520px"><div class="tb"><span class="d" id="r" style="background:#FF5F57"></span><span class="d" id="y" style="background:#FEBC2E"></span><span class="d" id="g" style="background:#28C840"></span>&nbsp;Welcome</div><div class="bd">Close me!</div></div>`,
+    start(c){ $("#r").onclick = () => { $("#w").remove(); c.pass("Closed. The app may still be open: click its Dock icon to bring it back."); };
+      $("#y").onclick = () => c.bad("Yellow only hides it in the Dock."); $("#g").onclick = () => c.bad("Green makes it full screen."); } }
+];
+
+/* ---------- Finder helpers ---------- */
+const fscene = () => `<div class="win" style="left:110px;top:30px;width:720px">${tb("Documents")}<div class="fd"><div class="sb"><b>Favorites</b><div>🕘 Recents</div><div>🚀 Applications</div><div>🖥️ Desktop</div><div class="on">📁 Documents</div><div>⬇️ Downloads</div></div>
+  <div class="fl2"><div class="hd"><span>Name</span><span>Date Modified</span><span>Size</span></div><div id="fl" style="height:200px"></div></div></div></div>`;
+function finder(files){ const st = { files, sel: -1, edit: -1 };
+  st.draw = () => { $("#fl").innerHTML = st.files.map((f, i) => `<div class="fr ${st.sel === i ? "sel" : ""}" data-i="${i}"><span>${f.ic || "📄"} ${st.edit === i ? `<input class="ed" value="${esc(f.n)}">` : esc(f.n)}</span><span>Today, 9:41 AM</span><span>${f.sz || "18 KB"}</span></div>`).join(""); };
+  st.draw(); return st; }
+function rclick(root, fn){ root.addEventListener("contextmenu", e => { e.preventDefault(); fn(e); });
+  root.addEventListener("auxclick", e => { if (e.button === 2) { e.preventDefault(); fn(e); } });
+  root.addEventListener("mousedown", e => { if (e.button === 0 && e.ctrlKey) { e.preventDefault(); fn(e); } }); }
+function ctx(e, items, pick){ document.querySelectorAll(".cmenu").forEach(m => m.remove()); const d = $("#desk"), r = d.getBoundingClientRect(), m = document.createElement("div"); m.className = "cmenu";
+  m.style.left = Math.min(e.clientX - r.left, r.width - 230) + "px"; m.style.top = Math.min(e.clientY - r.top, r.height - 190) + "px";
+  m.innerHTML = items.map((t, i) => `<div data-i="${i}">${esc(t)}</div>`).join("");
+  m.addEventListener("click", ev => { const x = ev.target.closest("div[data-i]"); if (x) { m.remove(); pick(items[+x.dataset.i]); } }); d.appendChild(m); }
+document.addEventListener("mousedown", e => { if (!e.target.closest(".cmenu")) document.querySelectorAll(".cmenu").forEach(m => m.remove()); });
+
+/* ---------- small helpers ---------- */
+const tb = t => `<div class="tb"><span class="d" style="background:#FF5F57"></span><span class="d" style="background:#FEBC2E"></span><span class="d" style="background:#28C840"></span>&nbsp;${esc(t)}</div>`;
+const docWin = inner => `<div class="win" style="left:70px;top:30px;width:600px">${tb("Call script")}<div class="bd">Before every call:<br>1. Check the lead's details.<br>2. <span style="user-select:text">${inner}</span><br>3. Write your notes right after the call.</div></div>`;
+function toast(m, k, ms){ const t = $("#toast"); if (!t) return; t.textContent = m; t.className = "toast on " + (k || ""); clearTimeout(toast.h); toast.h = setTimeout(() => t.className = "toast", ms || 1800); }
+function ovl(html){ const o = document.createElement("div"); o.className = "ovl"; o.innerHTML = `<div class="box">${html}</div>`; $("#desk").appendChild(o); setTimeout(() => o.remove(), 1900); }
+function menu(e, items){ document.querySelectorAll(".cmenu").forEach(m => m.remove()); const r = $("#desk").getBoundingClientRect(), m = document.createElement("div"); m.className = "cmenu";
+  m.style.left = (e.clientX - r.left) + "px"; m.style.top = (e.clientY - r.top) + "px"; m.innerHTML = items.map(i => `<div>${i}</div>`).join(""); $("#desk").appendChild(m); m.onclick = () => m.remove(); setTimeout(() => m.remove(), 2500); }
+function confetti(){ const d = $("#desk"); for (let i = 0; i < 26; i++) { const p = document.createElement("i"); p.className = "conf"; p.style.left = Math.random() * 100 + "%"; p.style.background = ["#F0605D","#2BB3A8","#F5B83D","#8FD3E0"][i % 4]; p.style.animationDelay = Math.random() * .3 + "s"; d.appendChild(p); setTimeout(() => p.remove(), 1800); } }
+
+/* ---------- key handling (physical keys and the on-screen keyboard) ---------- */
+function combo(parts){ return parts.join("+"); }
+function fire(k){ if (armed && armed.onKey) armed.onKey(k); else if (armed && (k.startsWith("meta") || k === "delete")) armed.bad("Not needed for this one."); }
+document.addEventListener("keydown", e => {
+  if (!armed) return;
+  const m = e.metaKey || e.ctrlKey; let key = ({Backspace:"delete",Delete:"delete",Tab:"tab",Space:"space"})[e.code] || (e.code.startsWith("Key") ? e.code.slice(3).toLowerCase() : e.code.startsWith("Digit") ? e.code.slice(5) : "");
+  if (!m && key !== "delete") return;
+  if (!m && key === "delete") { if (document.activeElement && /^(TEXTAREA|INPUT)$/.test(document.activeElement.tagName)) return; fire("delete"); return; }
+  if (!key) return;
+  const parts = ["meta"]; if (e.shiftKey) parts.push("shift"); parts.push(key);
+  if (["c","v","a","z","x","q","w","tab","space","4","delete"].includes(key)) { e.preventDefault(); fire(combo(parts)); }
+});
+/* ---------- screens ---------- */
+function intro(){
+  $("#app").innerHTML = `<div class="top"><a href="${BACK}">← Back</a><span class="sp"></span></div>
+  <div class="card"><h1>Mac Basics Challenge</h1>
+    <p>${LEVELS.length} quick missions on a practice Mac: right-click, drag, copy and paste, undo and more.</p>
+    <p>Finish every mission to complete the test (100%). Wrong tries and hints don't change your score, so take your time. You can't skip a mission. A <b>Hint</b> plays a short demo.</p>
+    <p style="font-size:13px;color:#6A7F85">On a Windows computer? Use <kbd>Ctrl</kbd> where this says <kbd>⌘</kbd>.</p>
+    <p style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap"><a class="btn ghost" href="mac-basics-demo.html" style="text-decoration:none;display:inline-block">▶ Demo</a><button class="btn" id="go">Start test</button></p></div>`;
+  $("#go").onclick = () => { L = 0; res = []; level(); };
+}
+function showHint(D){
+  const m = document.createElement("div"); m.className = "hm";
+  m.innerHTML = `<div class="bx"><div class="ht"><span>💡 ${esc(D.hint)}</span><button class="btn" id="hx">Got it</button></div><iframe src="mac-basics-demo.html?d=${D.demo}&embed=1" title="Demo"></iframe></div>`;
+  document.body.appendChild(m); $("#hx").onclick = () => m.remove(); }
+function level(){
+  const D = LEVELS[L]; wrong = 0; hints = 0; held = {}; let done = false;
+  $("#app").innerHTML = `<div class="top"><a href="${BACK}">← Exit</a><span class="sp"></span><span class="pill">Mission ${L + 1} / ${LEVELS.length}</span></div>
+  <div class="dots">${LEVELS.map((_, i) => `<i class="${i < L ? "done" : i === L ? "cur" : ""}"></i>`).join("")}</div>
+  <div class="ask"><div class="q">${D.ask}</div><button class="btn ghost" id="hb">💡 Hint</button></div>
+  <div class="mac"><div id="desk">${D.scene()}<div class="toast" id="toast"></div></div></div>`;
+  const c = { onKey: null,
+    bad(m){ if (done) return; wrong++; toast(m || "Not quite. Try again.", "no"); },
+    pass(m){ if (done) return; done = true; armed = null; const pts = PTS; res.push({ skill: D.skill, pts, wrong, hints }); confetti();
+      toast("✓ " + (m || "Nice!"), "ok");
+      $("#hb").disabled = true; setTimeout(() => { const b = document.createElement("button"); b.className = "btn"; b.textContent = L + 1 < LEVELS.length ? "Next mission →" : "See my score"; b.onclick = next; $(".ask").appendChild(b); }, 700); } };
+  $("#hb").onclick = () => { hints++; showHint(D); };
+  armed = c; D.start(c);
+}
+const total = () => res.reduce((a, r) => a + r.pts, 0);
+function next(){ if (++L < LEVELS.length) level(); else finish(); }
+function finish(){
+  armed = null; const max = LEVELS.length * PTS, t = total(), pct = Math.round(t / max * 1000) / 10, ok = pct >= PASS;
+  try { LMS.saveResult(EXAM_ID, { score: t, max, passed: ok, details: res.map(r => r.skill + " " + r.pts).join("; ") }); } catch (e) {}
+  $("#app").innerHTML = `<div class="top"><a href="${BACK}">← Back</a></div>
+  <div class="card"><h2>Test complete!</h2>
+    <p><span class="big">${t}</span> / ${max} points (${pct}%) · <b class="${ok ? "pass" : "fail"}">PASSED</b></p>
+    ${PREVIEW ? '<p style="font-size:13px;color:#6A7F85">Preview mode: this result is not recorded.</p>' : ""}
+    <table class="rows">${res.map(r => `<tr><td>${esc(r.skill)}</td><td>${r.pts} / ${PTS}</td></tr>`).join("")}</table>
+    <p style="margin-top:16px"><button class="btn" id="again">${ok ? "Play again" : "Try again"}</button></p></div>`;
+  $("#again").onclick = () => { L = 0; res = []; level(); };
+}
+intro();
+</script>
+</body>
+</html>

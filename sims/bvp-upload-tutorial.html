@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Uploading Lead Documents</title>
+<style>
+:root{--ink:#0f2a2e;--mut:#6b7c80;--line:#e3ebea;--teal:#0b6b5b;--teal-d:#0a3d37;--blue:#3b3fd8;--navy:#0d2b52;--hot:#f5a623}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:#eef2f3;font-size:13px}
+button{font:inherit;cursor:pointer}
+/* coach bar */
+#coach{position:sticky;top:0;z-index:50;background:#0f2a2e;color:#fff;padding:12px 18px;display:flex;gap:16px;align-items:center;box-shadow:0 2px 10px rgba(0,0,0,.2)}
+#coach .n{background:var(--hot);color:#0f2a2e;font-weight:700;border-radius:20px;padding:3px 10px;font-size:12px;white-space:nowrap}
+#coach .t{flex:1;line-height:1.45}
+#coach .t b{color:#ffd58a}
+#coach .ctl{display:flex;gap:6px}
+#coach .ctl button{background:#ffffff1a;border:1px solid #ffffff33;color:#fff;border-radius:6px;padding:5px 10px;font-size:12px}
+#coach .ctl button:hover{background:#ffffff33}
+#bar{height:4px;background:#ffffff22;position:absolute;left:0;right:0;bottom:0}#bar i{display:block;height:100%;background:var(--hot);width:0;transition:width .3s}
+/* browser window */
+#win{max-width:1180px;margin:18px auto 40px;background:#fff;border-radius:10px;box-shadow:0 8px 30px rgba(0,0,0,.15);overflow:hidden;position:relative}
+#chrome{display:flex;align-items:center;gap:10px;padding:8px 12px;background:#f3e9ee;border-bottom:1px solid #e5d8df}
+#chrome .dots{display:flex;gap:6px}#chrome .dots i{width:11px;height:11px;border-radius:50%;background:#ff5f57}#chrome .dots i:nth-child(2){background:#febc2e}#chrome .dots i:nth-child(3){background:#28c840}
+#url{flex:1;height:30px;border-radius:15px;border:1px solid transparent;background:#fff;padding:0 14px;font-size:13px;color:#333;outline:none}
+#url:focus{border-color:#7a8cff;box-shadow:0 0 0 3px #7a8cff33}
+#screen{min-height:560px;position:relative}
+#tag{position:absolute;right:10px;bottom:8px;font-size:10px;color:#8a9a9d;z-index:5}
+/* highlight */
+.hot{outline:3px solid var(--hot);outline-offset:3px;border-radius:6px;animation:pulse 1.3s infinite;position:relative;z-index:3}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 #f5a62366}50%{box-shadow:0 0 0 8px #f5a62300}}
+.shake{animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+/* intro / end cards */
+.card{max-width:680px;margin:50px auto;padding:30px 34px;background:#fff;border-radius:12px}
+.card h1{font-size:24px;margin:0 0 6px}.card p{color:#3f5559;line-height:1.6}
+.card ol{line-height:1.9;padding-left:20px}
+.card .rule{background:#fff7e6;border:1px solid #f5d79a;border-radius:8px;padding:12px 14px;margin:14px 0;line-height:1.6}
+.card code{background:#eef3f3;border-radius:4px;padding:1px 6px;font-size:12.5px}
+.go{background:var(--teal-d);color:#fff;border:0;border-radius:8px;padding:10px 20px;font-weight:600;font-size:14px}
+/* Finder */
+.finder{display:flex;height:560px;font-size:12.5px}
+.finder .sb{width:170px;background:#ececec;padding:14px 10px;color:#555}.finder .sb div{padding:4px 8px;border-radius:5px}.finder .sb .on{background:#d5d5d5;color:#111}
+.finder .sb small{display:block;font-size:10px;color:#999;margin:4px 0 4px 8px;font-weight:600}
+.finder .ls{flex:1;display:flex;flex-direction:column}
+.finder .tb{height:44px;border-bottom:1px solid #e5e5e5;display:flex;align-items:center;padding:0 16px;font-weight:600}
+.frow{display:grid;grid-template-columns:1fr 90px 120px;padding:5px 16px;align-items:center;gap:8px}
+.frow.h{color:#888;font-size:11px;border-bottom:1px solid #eee}
+.frow:nth-child(odd):not(.h){background:#f7f7f7}
+.frow.sel{background:#2f6fe4!important;color:#fff}
+.fname{display:flex;align-items:center;gap:8px}
+.fname input{font:inherit;padding:1px 4px;border:2px solid #2f6fe4;border-radius:3px;width:330px;color:#111}
+.ficon{width:16px;height:18px;border:1px solid #bbb;border-radius:2px;background:#fff;flex:none}
+.renbox{margin:16px;padding:12px 14px;background:#f5f8ff;border:1px solid #d6e0ff;border-radius:8px;display:none;gap:10px;align-items:center;flex-wrap:wrap}
+.renbox button{border:1px solid #c8d4ff;background:#fff;border-radius:6px;padding:5px 10px;font-size:12px}
+/* Acqui Service */
+.aq{display:flex;background:linear-gradient(135deg,#f6fbfa 0%,#e4f5f1 60%,#d9f0ea 100%);min-height:560px}
+.aq .side{width:50px;background:#f6fcfb;border-right:1px solid var(--line);padding:14px 0;display:flex;flex-direction:column;align-items:center;gap:14px}
+.aq .side i{width:20px;height:20px;border-radius:5px;background:#cfe2df;display:block}.aq .side i.on{background:#2f7270;width:30px;height:30px;border-radius:8px}
+.aq .main{flex:1;padding:16px 24px}
+.aq .search{width:240px;height:30px;border:1px solid var(--line);border-radius:7px;background:#f3f6f6;padding:0 10px;color:#8a9a9d;display:flex;align-items:center;font-size:12px}
+.aq .crumb{color:var(--mut);font-size:11px;margin-top:22px}
+.aq h2{font-size:21px;margin:4px 0}
+.aq .idrow{display:flex;gap:8px;align-items:center;font-size:11px}
+.aq .lid{background:#fff;border:1px solid var(--line);border-radius:5px;padding:2px 8px;display:inline-flex;gap:6px;align-items:center}
+.aq .cp{border:0;background:#e0f4f0;color:var(--teal);border-radius:4px;padding:1px 6px;font-size:11px}
+.aq .pill{background:#eef3f3;border-radius:10px;padding:2px 8px;color:#556}
+.aq .actions{display:flex;gap:8px;float:right;margin-top:-50px}
+.aq .actions span{background:#fff;border:1px solid var(--line);border-radius:6px;padding:6px 12px;font-size:11px;font-weight:600}
+.aq .box{background:#fff;border-radius:8px;padding:14px 16px;margin-top:16px;font-size:12px}
+.aq .st{display:flex;gap:30px;flex-wrap:wrap}
+.aq .st small{display:block;font-size:9.5px;font-weight:700;letter-spacing:.5px;color:var(--mut);text-transform:uppercase;margin-bottom:4px}
+.aq .chip{border-radius:10px;padding:2px 9px;font-size:11px;font-weight:600}
+.aq .grid{display:grid;grid-template-columns:130px 1fr;row-gap:8px;margin-top:6px}.aq .grid span{color:var(--mut)}
+/* BVP */
+.bvp{min-height:560px;font-size:12.5px}
+.bvp .top{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid #eee}
+.bvp .top a{color:#222;text-decoration:underline;font-size:12px;cursor:default}
+.bvp .top h3{margin:0;font-size:16px}.bvp .ph{background:#e8eaff;color:#3b3fd8;font-size:10px;border-radius:4px;padding:1px 5px;margin-left:6px;vertical-align:middle}
+.bvp .body{display:flex}
+.bvp .left{width:230px;border-right:1px solid #eee;min-height:500px}
+.bvp .left h4{text-align:center;font-size:15px;margin:16px 0}
+.bvp .doc{padding:10px 14px;font-size:11.5px;color:#666;line-height:1.5;border-left:3px solid transparent}
+.bvp .doc b{color:#222;display:block}
+.bvp .doc.on{background:#eef4ff;border-left-color:#3b3fd8}
+.bvp .doc .s{color:#3b6fe0}
+.bvp .right{flex:1;padding:14px 16px}
+.bvp .hdr{display:flex;justify-content:space-between;align-items:center;min-height:36px}
+.bvp .hdr h5{margin:0;font-size:16px}
+.bvp .add{background:var(--blue);color:#fff;border:0;border-radius:4px;padding:8px 14px;font-weight:600;font-size:12px}
+.bvp .filters{display:flex;gap:24px;margin:12px 0}
+.bvp .filters label{font-size:10px;font-weight:700;letter-spacing:.5px;color:#555;display:block;margin-bottom:5px}
+.bvp .filters div div{width:220px;height:32px;border:1px solid #ddd;border-radius:4px;padding:7px 10px;color:#555}
+.bvp table{width:100%;border-collapse:collapse;font-size:12px}
+.bvp th{font-weight:600;background:#f7f8fa;padding:9px 6px;text-align:center}
+.bvp td{padding:8px 6px;text-align:center;border-bottom:1px solid #f2f2f2}
+.bvp tr.new td{background:#fffbe9}
+.sub{background:#3b3fd8;color:#fff;border-radius:10px;padding:2px 12px;font-size:11px}
+.rr{color:#666;font-size:11px}
+.vd{border:1px solid #ccd;border-radius:4px;padding:2px 10px;font-size:11px;color:#3b3fd8;background:#fff}
+.foot{display:flex;justify-content:space-between;color:#666;font-size:11.5px;margin-top:14px}
+/* modal */
+.ov{position:absolute;inset:0;background:rgba(30,40,60,.45);display:flex;align-items:flex-start;justify-content:center;padding-top:70px;z-index:10}
+.modal{width:340px;background:#fff;border-radius:4px;overflow:visible;box-shadow:0 10px 30px rgba(0,0,0,.3)}
+.modal .mh{background:var(--navy);color:#fff;padding:12px 16px;display:flex;justify-content:space-between;font-size:13px}
+.modal .mb{padding:16px}
+.modal label{font-size:10px;font-weight:700;letter-spacing:.4px;display:block;margin:4px 0 6px}.modal label i{color:#e33;font-style:normal}
+.sel{border:1px solid #ccd;border-radius:4px;height:32px;display:flex;align-items:center;justify-content:space-between;padding:0 10px;color:#555;cursor:pointer;margin-bottom:14px;position:relative}
+.dd{position:absolute;left:-1px;right:-1px;top:32px;background:#fff;border:1px solid #ccd;max-height:200px;overflow:auto;z-index:4;box-shadow:0 6px 16px rgba(0,0,0,.12)}
+.dd div{padding:7px 10px;color:#222}.dd div:hover{background:#eef0ff}
+.choose{background:#dcdcfb;color:#3b3fd8;border:0;border-radius:4px;width:100%;height:36px;font-weight:600}
+.file{display:flex;align-items:center;gap:8px;margin:12px 0 4px;font-size:11.5px}
+.file .fi{width:30px;height:36px;background:#3b3fd8;color:#fff;border-radius:4px;font-size:9px;display:flex;align-items:flex-end;justify-content:center;padding-bottom:3px}
+.up{background:#3b3fd8;color:#fff;border:0;border-radius:4px;padding:7px 14px;font-size:12px;margin-top:12px}
+.up[disabled]{background:#a9abf0;cursor:not-allowed}
+.spin{display:inline-block;width:11px;height:11px;border:2px solid #fff;border-right-color:transparent;border-radius:50%;animation:r .7s linear infinite;vertical-align:-1px;margin-right:5px}
+@keyframes r{to{transform:rotate(360deg)}}
+/* picker */
+.picker{width:620px;background:#fff;border-radius:10px;box-shadow:0 12px 40px rgba(0,0,0,.35);overflow:hidden;font-size:12px}
+.picker .ph2{padding:10px 14px;border-bottom:1px solid #eee;font-weight:600;display:flex;justify-content:space-between}
+.picker .pf{display:flex;justify-content:flex-end;gap:8px;padding:10px 14px;border-top:1px solid #eee}
+.picker .pf button{border:1px solid #ccc;background:#fff;border-radius:6px;padding:4px 14px}
+.picker .pf .open{background:#2f6fe4;color:#fff;border-color:#2f6fe4}.picker .pf .open[disabled]{opacity:.4}
+.picker .frow{cursor:pointer}
+/* loading / toast */
+.load{display:flex;flex-direction:column;align-items:center;justify-content:center;height:560px;color:#333;background:#f6f6f6}
+.load .sp{width:28px;height:28px;border:3px solid #c9c9ff;border-right-color:#3b3fd8;border-radius:50%;animation:r .8s linear infinite;margin-bottom:12px}
+.toast{position:absolute;top:58px;right:16px;background:#fff;border-radius:6px;box-shadow:0 4px 18px rgba(0,0,0,.18);padding:10px 14px;display:flex;gap:8px;align-items:center;z-index:20;font-size:12.5px}
+.toast i{width:16px;height:16px;border-radius:50%;background:#22a447;color:#fff;font-style:normal;font-size:11px;display:flex;align-items:center;justify-content:center}
+@media (max-width:760px){#coach{flex-wrap:wrap}.aq .actions{display:none}.finder .sb,.bvp .left{display:none}.picker{width:94%}.fname input{width:200px}}
+</style>
+</head>
+<body>
+<div id="coach"><span class="n" id="cn">Start</span><div class="t" id="ct"></div>
+  <div class="ctl"><button id="bk">Back</button><button id="rs">Restart</button></div><div id="bar"><i id="bi"></i></div></div>
+<div id="win">
+  <div id="chrome"><span class="dots"><i></i><i></i><i></i></span><input id="url" spellcheck="false" autocomplete="off"></div>
+  <div id="screen"></div>
+  <div id="tag">Training simulation. Fake data only.</div>
+</div>
+
+<script>
+(function(){
+/* ---------- fake data (no real clients) ---------- */
+var LEAD = {id:"204518", name:"Bayanihan Trading Corp.", contact:"Mariel Santos", phone:"+63 900 000 0000"};
+var RAW_FILE = "IMG_4417.jpeg";
+var GOOD_FILE = "Bayanihan Trading Corp - BIR COR.jpeg";
+var DOC_TYPE = "BIR COR";
+var TYPES = ["Articles of Incorporation","Articles of Partnership","Audited Financial Statement","Bank Statement","BIR COR","Contestation Document","Debt Declaration","Income Tax Return","OPC Form","Personal ID","Proof of Billing","Secretary's Certificate","SEC COR","Surety Agreement"];
+var ACQ_URL = "acquisition.firstcircle.ph/leads/" + LEAD.id, BVP_URL = "bvp.firstcircle.ph/leads/" + LEAD.id;
+var OLD_DOCS = [["Contestation Document","2026-11-03","Submitted"],["Personal ID","2026-10-21","Requires Resubmission"]];
+var TODAY = new Date().toISOString().slice(0,10);
+
+var S = document.getElementById("screen"), URL_IN = document.getElementById("url");
+var st = {step:0, renamed:false, copied:false, type:"", file:"", uploaded:false};
+function $(id){return document.getElementById(id)}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+
+/* ---------- steps ---------- */
+var STEPS = [
+ {n:"Start", t:"A short tutorial: how to upload a lead's documents in <b>BVP</b>.", draw:intro},
+ {n:"1 / 8", t:"Before anything else, <b>rename the file</b>. Click the file <b>"+RAW_FILE+"</b> to select it, then press <b>Return</b> (or click it again) to rename.", draw:finder},
+ {n:"2 / 8", t:"This is the lead in <b>Acqui Service</b>. The Lead ID is in the link and under the name. Click the <b>copy</b> button beside the <b>Lead ID</b>.", draw:acqui},
+ {n:"3 / 8", t:"BVP uses the same link pattern as Acqui Service. In the address bar, change <b>acquisition</b> to <b>bvp</b> and press <b>Enter</b>.<br><small style='opacity:.75'>You get <b>bvp.firstcircle.ph/leads/"+LEAD.id+"</b>. You can also search the lead in FCC and open it from there.</small>", draw:acquiUrl},
+ {n:"4 / 8", t:"You're on the lead's <b>Submitted Documents</b> page in BVP. Click <b>Add Document</b>.", draw:bvp},
+ {n:"5 / 8", t:"Pick the <b>Document Type</b>. Click the box and choose <b>"+DOC_TYPE+"</b>.", draw:modal},
+ {n:"6 / 8", t:"Click <b>Choose document</b>, select the file you renamed (<b>"+GOOD_FILE+"</b>), then click <b>Open</b>.", draw:modal},
+ {n:"7 / 8", t:"Check that the file name shows under <b>Choose document</b>, then click <b>Upload</b>.", draw:modal},
+ {n:"8 / 8", t:"Uploaded. The new <b>"+DOC_TYPE+"</b> shows on top, and its first status is always <b>Submitted</b>. Click <b>Finish</b> to see the recap.", draw:bvpDone},
+ {n:"Done", t:"That's it. Restart any time to practice again.", draw:outro}
+];
+
+function go(i){
+  st.step = Math.max(0, Math.min(STEPS.length-1, i));
+  if(st.step <= 1){st.renamed=false}
+  if(st.step <= 2){st.copied=false}
+  if(st.step <= 5){st.type=""}
+  if(st.step <= 6){st.file=""}
+  if(st.step <= 7){st.uploaded=false}
+  var s = STEPS[st.step];
+  $("cn").textContent = s.n; $("ct").innerHTML = s.t;
+  $("bi").style.width = (st.step/(STEPS.length-1)*100)+"%";
+  $("bk").style.visibility = st.step ? "visible" : "hidden";
+  s.draw();
+}
+$("bk").onclick = function(){go(st.step-1)};
+$("rs").onclick = function(){go(0)};
+
+function hot(el){document.querySelectorAll(".hot").forEach(function(e){e.classList.remove("hot")}); if(el) el.classList.add("hot")}
+/* clicking the wrong place nudges the highlighted target */
+S.addEventListener("click", function(e){
+  var h = document.querySelector(".hot"); if(!h || h.contains(e.target) || e.target.closest("[data-ok]")) return;
+  h.classList.remove("shake"); void h.offsetWidth; h.classList.add("shake");
+});
+function toast(msg){var t=document.createElement("div");t.className="toast";t.innerHTML="<i>✓</i>"+esc(msg);S.appendChild(t);setTimeout(function(){t.remove()},2600)}
+
+/* ---------- screens ---------- */
+function intro(){
+  URL_IN.value = ""; URL_IN.readOnly = true;
+  S.innerHTML = '<div class="card"><h1>Uploading lead documents in BVP</h1>'+
+   '<p>When a client sends documents, you upload them on the lead\'s page in <b>BVP</b>. The link is built from the lead\'s ID in Acqui Service.</p>'+
+   '<ol><li>Rename the file first</li><li>Get the Lead ID from Acqui Service</li><li>Open the same lead in BVP</li><li>Add Document, pick the type, choose the file, Upload</li></ol>'+
+   '<p>Follow the highlighted box on each step. You can go Back or Restart anytime.</p>'+
+   '<button class="go" id="start" data-ok>Start</button></div>';
+  $("start").onclick = function(){go(1)};
+}
+
+function finder(){
+  URL_IN.value = ""; URL_IN.readOnly = true;
+  var files = [[RAW_FILE,"412 KB","JPEG image"],["quotation_20261127.pdf","97 KB","PDF document"],["Screenshot 2026-11-30.png","350 KB","PNG image"],["Meeting notes.docx","24 KB","Word document"]];
+  S.innerHTML = '<div class="finder"><div class="sb"><small>Favorites</small><div>Recents</div><div>Applications</div><div class="on">Downloads</div><div>Desktop</div><div>Documents</div></div>'+
+    '<div class="ls"><div class="tb">Downloads</div><div class="frow h"><span>Name</span><span>Size</span><span>Kind</span></div>'+
+    files.map(function(f,i){return '<div class="frow" data-i="'+i+'"><span class="fname"><span class="ficon"></span><span class="nm">'+esc(f[0])+'</span></span><span>'+f[1]+'</span><span>'+f[2]+'</span></div>'}).join("")+
+    '<div class="renbox" id="rb"><span>Name it <b>Business name - Document type</b>, so the reviewer knows what it is at a glance.</span><button id="sug" data-ok>Type it for me</button></div></div></div>';
+  var row = S.querySelector('.frow[data-i="0"]'); hot(row);
+  var selected = false;
+  row.onclick = function(){ if(!selected){selected=true; row.classList.add("sel"); return} startRename(); };
+  document.onkeydown = function(e){ if(st.step===1 && selected && e.key==="Enter" && !row.querySelector("input")){e.preventDefault(); startRename()} };
+  function startRename(){
+    if(row.querySelector("input")) return;
+    var nm = row.querySelector(".nm"); nm.innerHTML = '<input id="rn" value="'+esc(RAW_FILE)+'">';
+    var inp = $("rn"); inp.focus(); inp.setSelectionRange(0, RAW_FILE.lastIndexOf("."));
+    row.classList.remove("sel"); hot(inp); $("rb").style.display = "flex";
+    inp.onclick = function(e){e.stopPropagation()};
+    inp.onkeydown = function(e){ if(e.key==="Enter"){e.preventDefault(); commit()} };
+    $("sug").onclick = function(){ inp.value = GOOD_FILE; inp.focus(); };
+  }
+  function commit(){
+    var v = $("rn").value.trim(), base = v.replace(/\.[^.]+$/,"").toLowerCase();
+    var okName = base.indexOf("bayanihan")>=0 && base.indexOf("bir")>=0;
+    if(!okName){ $("rb").innerHTML = '<span style="color:#b3261e">Include the business name and the document type, e.g. <b>'+esc(GOOD_FILE)+'</b>.</span><button id="sug2" data-ok>Type it for me</button>';
+      $("sug2").onclick = function(){ $("rn").value = GOOD_FILE; $("rn").focus(); }; return; }
+    if(!/\.jpe?g$/i.test(v)) v = v.replace(/\.[^.]*$/,"") + ".jpeg";
+    GOOD_FILE_USED = v; st.renamed = true; document.onkeydown = null;
+    row.querySelector(".nm").textContent = v; hot(null); toast("File renamed");
+    setTimeout(function(){go(2)}, 900);
+  }
+}
+var GOOD_FILE_USED = GOOD_FILE;
+
+function acquiHtml(){
+  return '<div class="aq"><div class="side"><i></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i></div><div class="main">'+
+   '<div class="search">Search by ID, name or email</div>'+
+   '<div class="crumb">Leads /</div><h2>'+esc(LEAD.name)+'</h2>'+
+   '<div class="idrow"><span class="lid">Lead ID <b>'+LEAD.id+'</b> <button class="cp" id="cp" data-ok>copy</button></span><span class="pill">Presented</span></div>'+
+   '<div class="actions"><span>Open in LMS</span><span>Assign</span><span>Send email</span><span>Contacts</span></div>'+
+   '<div class="box st"><div><small>BCL status</small><span class="chip" style="background:#e8f0ff;color:#3155c4">Raised to Risk Management</span></div><div><small>BA status</small><span class="chip" style="background:#e3f6ea;color:#1f8a4c">Approved</span></div><div><small>Last contact</small><b>Nov 28, 2026</b></div><div><small>BCL</small><b>₱0</b></div></div>'+
+   '<div class="box"><b style="font-size:10px;letter-spacing:.5px">COMPANY INFORMATION</b><div class="grid"><span>Lead ID</span><b>'+LEAD.id+'</b><span>Business Name</span><b>'+esc(LEAD.name)+'</b><span>Business Contact</span><b>'+esc(LEAD.contact)+' · '+LEAD.phone+'</b></div></div>'+
+   '</div></div>';
+}
+function acqui(){
+  URL_IN.value = ACQ_URL; URL_IN.readOnly = true;
+  S.innerHTML = acquiHtml(); hot($("cp"));
+  $("cp").onclick = function(){ st.copied = true; $("cp").textContent = "copied"; toast("Lead ID "+LEAD.id+" copied"); hot(null); setTimeout(function(){go(3)}, 900); };
+}
+function acquiUrl(){
+  URL_IN.value = ACQ_URL; URL_IN.readOnly = false;
+  S.innerHTML = acquiHtml() ;
+  S.insertAdjacentHTML("beforeend",'<div style="position:absolute;left:320px;top:12px;background:#fff7e6;border:1px solid #f5d79a;border-radius:8px;padding:8px 12px;font-size:12px;z-index:4">Link pattern: <code>'+'acquisition'+'.firstcircle.ph/leads/<b>'+LEAD.id+'</b></code> → <code><b>bvp</b>.firstcircle.ph/leads/<b>'+LEAD.id+'</b></code> &nbsp;<button id="tf" data-ok style="border:1px solid #e3c77f;background:#fff;border-radius:5px;padding:2px 8px">Type it for me</button></div>');
+  hot(URL_IN);
+  $("tf").onclick = function(){ URL_IN.value = BVP_URL; URL_IN.focus(); };
+  URL_IN.onkeydown = function(e){
+    if(e.key!=="Enter") return;
+    var v = URL_IN.value.trim().replace(/^https?:\/\//,"").replace(/\/$/,"");
+    if(v === BVP_URL){ URL_IN.blur(); URL_IN.readOnly = true; URL_IN.onkeydown = null; hot(null); loadBvp(); }
+    else { URL_IN.classList.remove("shake"); void URL_IN.offsetWidth; URL_IN.classList.add("shake"); }
+  };
+}
+function loadBvp(){
+  S.innerHTML = '<div class="load"><div class="sp"></div><b>Loading User...</b><small style="color:#777;margin-top:4px">This may take a few seconds, please wait.</small></div>';
+  setTimeout(function(){go(4)}, 1200);
+}
+
+function bvpHtml(opts){
+  opts = opts || {};
+  var docs = OLD_DOCS.slice();
+  if(st.uploaded) docs.unshift([DOC_TYPE, TODAY, "Submitted", true]);
+  var cur = opts.focus || null;
+  var left = docs.map(function(d){
+    var on = cur && d[0]===cur ? " on" : "";
+    return '<div class="doc'+on+'"><b>'+esc(d[0])+'</b>Submitted Date: '+d[1]+'<br>Document Status: '+(d[2]==="Submitted"?'<span class="s">Submitted</span>':esc(d[2]))+'</div>';
+  }).join("");
+  var table;
+  if(cur===DOC_TYPE){
+    table = '<table><tr><th>Submitted Date</th><th>Document Status</th><th>RDO No</th><th>Region No</th><th>Branch Code</th><th>TIN</th><th>Information Source</th><th></th></tr>'+
+     '<tr class="new"><td>'+TODAY+'</td><td><span class="sub" id="newst">Submitted</span></td><td>---</td><td>---</td><td>---</td><td>---</td><td>Customer</td><td><span class="vd">View Document</span></td></tr></table>'+
+     '<div class="foot"><span>Showing 1 of 1 results</span><span>1 of 1</span></div>';
+  } else {
+    table = '<table><tr><th>Submitted Date</th><th>Document Type</th><th>Document Status</th><th></th></tr>'+
+     docs.map(function(d){return '<tr><td>'+d[1]+'</td><td>'+esc(d[0])+'</td><td>'+(d[2]==="Submitted"?'<span class="sub">Submitted</span>':'<span class="rr">'+esc(d[2])+'</span>')+'</td><td><span class="vd">View Document</span></td></tr>'}).join("")+'</table>'+
+     '<div class="foot"><span>Showing '+docs.length+' of '+docs.length+' results</span><span>1 of 1</span></div>';
+  }
+  return '<div class="bvp"><div class="top"><a>← Back to FCC</a><h3>'+esc(LEAD.name)+'<span class="ph">PH</span></h3><a>Hubspot</a></div>'+
+   '<div class="body"><div class="left"><h4>Submitted Documents</h4>'+left+'</div><div class="right">'+
+   '<div class="hdr"><h5>'+(cur?esc(cur):"")+'</h5><button class="add" id="add">Add Document</button></div>'+
+   '<div class="filters"><div><label>DOCUMENT STATUS</label><div>All</div></div><div><label>SUBMITTED DATE</label><div></div></div></div>'+
+   table+'</div></div></div>';
+}
+function bvp(){
+  URL_IN.value = BVP_URL; URL_IN.readOnly = true;
+  S.innerHTML = bvpHtml(); hot($("add"));
+  $("add").onclick = function(){ go(5) };
+}
+
+function modal(){
+  URL_IN.value = BVP_URL; URL_IN.readOnly = true;
+  S.innerHTML = bvpHtml();
+  S.insertAdjacentHTML("beforeend",
+   '<div class="ov"><div class="modal"><div class="mh"><span>Add Document</span><span>✕</span></div><div class="mb">'+
+   '<label>DOCUMENT TYPE <i>*</i></label><div class="sel" id="sel"><span id="selv">'+(st.type?esc(st.type):"Select")+'</span><span>⌄</span></div>'+
+   '<label>ATTACH DOCUMENT <i>*</i></label><button class="choose" id="ch">☁ Choose document</button>'+
+   '<div id="fl"></div><button class="up" id="up" disabled>Upload</button></div></div></div>');
+  var sel=$("sel"), ch=$("ch"), up=$("up");
+  function refresh(){
+    $("fl").innerHTML = st.file ? '<div class="file"><span class="fi">jpeg</span><span>'+esc(st.file)+'</span></div>' : "";
+    up.disabled = !(st.type && st.file);
+    if(st.step===5) hot(sel); else if(st.step===6) hot(ch); else if(st.step===7) hot(up);
+  }
+  sel.onclick = function(e){
+    if(st.step!==5) return;
+    if(sel.querySelector(".dd")) return;
+    var dd=document.createElement("div"); dd.className="dd";
+    dd.innerHTML = TYPES.map(function(t){return '<div data-t="'+esc(t)+'"'+(t===DOC_TYPE?' class="want"':'')+'>'+esc(t)+'</div>'}).join("");
+    sel.appendChild(dd); dd.setAttribute("data-ok","");
+    var want = dd.querySelector(".want"); hot(want); dd.scrollTop = want.offsetTop - 60;
+    dd.onclick = function(ev){
+      ev.stopPropagation(); var t = ev.target.getAttribute("data-t"); if(!t) return;
+      if(t!==DOC_TYPE){ want.classList.remove("shake"); void want.offsetWidth; want.classList.add("shake"); return; }
+      st.type = t; $("selv").textContent = t; dd.remove(); go(6);
+    };
+  };
+  ch.onclick = function(){ if(st.step===6) picker(); };
+  up.onclick = function(){
+    if(up.disabled || st.step!==7) return;
+    hot(null); up.disabled = true; up.innerHTML = '<span class="spin"></span>Upload';
+    setTimeout(function(){ st.uploaded = true; go(8); toast("Document uploaded!"); }, 1300);
+  };
+  refresh();
+}
+
+function picker(){
+  var files = [[GOOD_FILE_USED,"412 KB","JPEG image"],["quotation_20261127.pdf","97 KB","PDF document"],["Screenshot 2026-11-30.png","350 KB","PNG image"],["Meeting notes.docx","24 KB","Word document"]];
+  var ov = document.createElement("div"); ov.className="ov"; ov.style.zIndex=12; ov.style.background="transparent";
+  ov.innerHTML = '<div class="picker"><div class="ph2"><span>Downloads</span><span style="color:#999;font-weight:400">Search</span></div>'+
+    '<div class="frow h"><span>Name</span><span>Size</span><span>Kind</span></div>'+
+    files.map(function(f,i){return '<div class="frow" data-i="'+i+'"><span class="fname"><span class="ficon"></span>'+esc(f[0])+'</span><span>'+f[1]+'</span><span>'+f[2]+'</span></div>'}).join("")+
+    '<div class="pf"><button id="pc">Cancel</button><button class="open" id="po" disabled>Open</button></div></div>';
+  S.appendChild(ov);
+  var target = ov.querySelector('.frow[data-i="0"]'), open=$("po"), picked=-1; hot(target);
+  ov.querySelectorAll('.frow[data-i]').forEach(function(r){ r.onclick=function(){
+    ov.querySelectorAll('.frow').forEach(function(x){x.classList.remove("sel")});
+    r.classList.add("sel"); picked = +r.getAttribute("data-i"); open.disabled=false;
+    if(picked===0){hot(open)} else {hot(target)}
+  }});
+  open.onclick = function(){
+    if(picked!==0){ target.classList.remove("shake"); void target.offsetWidth; target.classList.add("shake"); return; }
+    st.file = GOOD_FILE_USED; ov.remove(); go(7);
+  };
+  $("pc").onclick = function(){ ov.remove(); hot($("ch")); };
+}
+
+function bvpDone(){
+  URL_IN.value = BVP_URL; URL_IN.readOnly = true;
+  S.innerHTML = bvpHtml({focus:DOC_TYPE});
+  S.insertAdjacentHTML("beforeend",'<div style="text-align:center;margin:-10px 0 24px"><button class="go" id="fin" data-ok>Finish</button></div>');
+  hot($("newst"));
+  $("fin").onclick = function(){ go(9) };
+}
+
+function outro(){
+  URL_IN.value = ""; URL_IN.readOnly = true;
+  S.innerHTML = '<div class="card"><h1>Recap</h1><ol>'+
+   '<li><b>Rename the file first</b>: <code>Business name - Document type</code>, e.g. <code>'+esc(GOOD_FILE)+'</code>.</li>'+
+   '<li>Get the <b>Lead ID</b> from the lead in Acqui Service (it\'s in the link too).</li>'+
+   '<li>Open <code>bvp.firstcircle.ph/leads/&lt;Lead ID&gt;</code>. Same as the Acqui Service link, just <b>acquisition</b> → <b>bvp</b>. Or search the lead in FCC.</li>'+
+   '<li>Click <b>Add Document</b>, pick the <b>Document Type</b>, <b>Choose document</b>, then <b>Upload</b>.</li></ol>'+
+   '<div class="rule">A new upload always starts as <b>Submitted</b>. After review, the status can change (for example, <b>Requires Resubmission</b> means the client needs to send it again).</div>'+
+   '<button class="go" id="again" data-ok>Practice again</button></div>';
+  $("again").onclick = function(){ go(0) };
+}
+
+go(0);
+})();
+</script>
+</body>
+</html>

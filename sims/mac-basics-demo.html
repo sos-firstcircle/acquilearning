@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MacBook Keyboard and Trackpad Demo | Acquisition Learning Hub</title>
+<link rel="stylesheet" href="../shared/theme.css">
+<style>
+  body{height:auto;background:#0E2F36;color:#fff}
+  .wrap{max-width:1180px;margin:0 auto;padding:10px 16px 14px}
+  .top{display:flex;gap:14px;align-items:baseline;margin-bottom:8px}.top a{color:#8FD3E0;font-weight:600;font-size:14px;text-decoration:none}.top .sp{flex:1}
+  h1{font-size:20px;margin:0}.lede{display:none}
+  .tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+  .tabs button{border:0;border-radius:999px;padding:5px 12px;font:600 12px var(--font);background:rgba(255,255,255,.1);color:#fff;cursor:pointer}
+  .tabs button.on{background:#F5B83D;color:#0A3D49}
+  .stage{display:grid;grid-template-columns:1.7fr 1fr;gap:16px;align-items:start}
+  @media(max-width:900px){.stage{grid-template-columns:1fr}}
+  .scr{background:#C9CED4;border-radius:10px;border:1px solid #9AA1A8;height:118px;position:relative;overflow:hidden;display:grid;place-items:center;padding-top:16px;box-sizing:border-box}
+  .scr::before{content:"\F8FF  Finder   File   Edit   View   Go";white-space:pre;position:absolute;top:0;left:0;right:0;height:16px;line-height:16px;background:#EDEEF0;border-bottom:1px solid #B5BAC0;color:#222;font:600 10px var(--font);padding:0 8px}
+  .scr .win{background:#fff;color:#222;border:1px solid #A9AFB5;border-radius:8px;padding:30px 16px 14px;width:78%;font-size:13px;line-height:1.5;box-shadow:0 4px 12px rgba(0,0,0,.25);position:relative;text-align:left}
+  .scr .win::before{content:"";position:absolute;top:0;left:0;right:0;height:22px;background:#E4E6E9;border-bottom:1px solid #C8CCD0;border-radius:8px 8px 0 0;background-image:radial-gradient(circle at 12px 11px,#FF5F57 4px,transparent 4.5px),radial-gradient(circle at 26px 11px,#FEBC2E 4px,transparent 4.5px),radial-gradient(circle at 40px 11px,#28C840 4px,transparent 4.5px)}
+  .scr .hl{background:#2F6FEB;color:#fff;border-radius:3px;padding:0 2px}
+  .scr .ico{font-size:40px;text-align:center}
+  .scr .menu{position:absolute;right:14px;bottom:10px;background:#f3f3f3;color:#111;border:1px solid #bbb;border-radius:8px;padding:4px;font-size:12px;box-shadow:0 6px 18px rgba(0,0,0,.35)}
+  .scr .menu div{padding:3px 12px}.scr .menu div:first-child{background:#2F6FEB;color:#fff;border-radius:4px}
+  .scr .pop{position:absolute;top:10px;left:50%;transform:translateX(-50%);background:#16323A;color:#fff;border-radius:999px;padding:5px 14px;font-size:12px;font-weight:700}
+  .scr .spot{position:absolute;top:30px;left:50%;transform:translateX(-50%);width:70%;background:rgba(255,255,255,.92);color:#16323A;border-radius:14px;padding:12px 16px;font-size:15px;font-weight:600}
+  .scr .cross{position:absolute;inset:20px;border:2px dashed #fff;border-radius:4px}
+  .steps{background:rgba(255,255,255,.07);border-radius:12px;padding:10px 14px;font-size:14px}
+  .steps h3{margin:0 0 8px;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:#8FD3E0}
+  .steps ol{margin:0;padding-left:20px;line-height:1.5}.steps li{opacity:.45;transition:opacity .2s}.steps li.on{opacity:1;color:#F5B83D;font-weight:700}.steps li.done{opacity:.85}
+  .bar{position:relative;flex:1;height:8px;border-radius:99px;background:rgba(255,255,255,.15);overflow:hidden}.bar i{position:absolute;left:0;top:0;bottom:0;width:0;background:#2BB3A8;border-radius:99px}
+  .say{margin:4px 0 8px;min-height:24px;font-size:16px;font-weight:700;text-align:center}
+  /* MacBook */
+  .mb{background:linear-gradient(#D9DDE0,#C5CACE);border-radius:14px 14px 22px 22px;padding:10px 12px 12px;margin-top:0;box-shadow:0 14px 30px rgba(0,0,0,.45)}
+  .kbd{background:#15181A;border-radius:8px;padding:6px}
+  .kr{display:flex;gap:4px;margin-bottom:4px}.kr:last-child{margin-bottom:0}
+  .k{flex:1 1 0;min-width:0;height:34px;border-radius:5px;background:#2B2F32;color:#E8ECEE;font:600 12px var(--font);display:flex;align-items:flex-end;justify-content:flex-start;padding:0 5px 4px;box-shadow:0 2px 0 #090A0B;transition:transform .08s,background .08s,box-shadow .08s;position:relative}
+  .k.c{align-items:center;justify-content:center;padding:0;font-size:14px}
+  .k.fn{height:22px;font-size:9px;align-items:center;justify-content:center;padding:0;color:#9AA4A8}
+  .k.r{justify-content:flex-end}
+  .k.w15{flex:1.5}.k.w2{flex:2}.k.w22{flex:2.2}.k.w28{flex:2.8}.k.sp{flex:5.6}
+  .k small{position:absolute;top:3px;left:5px;font-size:9px;color:#9AA4A8;font-weight:500}.k.r small{left:auto;right:5px}
+  .k.arr{height:18px;font-size:10px;align-items:center;justify-content:center;padding:0}
+  .k.down{background:#F5B83D;color:#0A3D49;transform:translateY(2px);box-shadow:0 0 0 #090A0B,0 0 14px rgba(245,184,61,.9)}
+  .k.hint{outline:2px dashed #8FD3E0;outline-offset:1px}
+  .arrs{flex:3.2;display:flex;flex-wrap:wrap;gap:2px;align-content:flex-end}.arrs .k{flex:1 1 30%}.arrs .up{margin-left:34%;flex:0 0 32%}
+  .tp{position:relative;margin:10px auto 0;width:46%;height:76px;border-radius:10px;background:linear-gradient(#E7EAEC,#D8DCDF);border:1px solid #B7BDC1;box-shadow:inset 0 2px 6px rgba(0,0,0,.15);transition:transform .08s,box-shadow .08s}
+  .tp.press{transform:translateY(2px) scale(.995);box-shadow:inset 0 4px 10px rgba(0,0,0,.35);background:linear-gradient(#DCE0E3,#CDD2D6)}
+  .tp .lbl{position:absolute;bottom:6px;left:0;right:0;text-align:center;font-size:11px;color:#6A767B}
+  .fg{position:absolute;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;background:rgba(47,111,235,.55);border:2px solid #2F6FEB;opacity:0;transition:opacity .15s,left .5s ease,top .5s ease,transform .08s}
+  .fg.on{opacity:1}.tp.press .fg{transform:scale(.82);background:rgba(47,111,235,.85)}
+  .ctrls{display:flex;gap:10px;align-items:center;margin-top:12px}
+  .btn{border:0;border-radius:10px;padding:8px 16px;font:700 14px var(--font);background:var(--teal,#2BB3A8);color:#fff;cursor:pointer}.btn.ghost{background:rgba(255,255,255,.14)}
+  .ctrls label{font-size:13px;color:#9FC6CE;display:flex;gap:6px;align-items:center}
+  .note{background:rgba(245,184,61,.14);border-left:4px solid #F5B83D;border-radius:6px;padding:8px 12px;font-size:13px;margin-top:10px;color:#FBE7B0}
+  body.embed .top,body.embed .tabs{display:none}body.embed .wrap{padding-top:8px}
+  .scr .win.fnd{padding:22px 0 0;font-size:11px;line-height:1.3;text-align:left;width:70%}.scr .win.fnd .hd{display:none}.scr .win.fnd .fr{grid-template-columns:1.6fr 1fr}.fl2 .hd,.fl2 .fr{display:grid;grid-template-columns:1.6fr 1fr;padding:2px 12px}.fl2 .hd{color:#789;font-size:11px;border-bottom:1px solid #E3EAEC}.fl2 .fr:nth-child(even){background:#F4F7F8}.fl2 .fr.sel{background:#1E6FE8;color:#fff}
+  .scr .menu.m2{bottom:4px;font-size:11px}.scr .menu.m2 div{padding:1px 10px}.scr .menu.m2 div:first-child{background:none;color:inherit}.scr .menu.m2 div.h{background:#2F6FEB;color:#fff;border-radius:4px}.scr .menu{z-index:3}
+  .fl2 .fr .ed{background:#fff;color:#000;outline:2px solid #6FA8FF;padding:0 3px;border-radius:2px}
+</style>
+</head>
+<body>
+<div class="wrap" id="wrap">
+  <div class="top"><a href="mac-basics-game.html">← Back to the game</a><h1>MacBook keyboard and trackpad demo</h1></div>
+  <div class="tabs" id="tabs"></div>
+  <div class="stage">
+    <div>
+      <div class="scr" id="scr"></div><div class="say" id="say"></div>
+      <div class="mb"><div class="kbd" id="kbd"></div>
+        <div class="tp" id="tp"><div class="fg" id="f1"></div><div class="fg" id="f2"></div><div class="lbl">Trackpad</div></div></div>
+      <div class="ctrls"><button class="btn" id="play">⏸ Pause</button>
+        <label><input type="checkbox" id="slow"> Slow motion</label>
+        <div class="bar" id="bar" title="Start to end"><i id="barf"></i></div></div>
+    </div>
+    <div>
+      <div class="steps"><h3 id="stt">Steps</h3><ol id="sl"></ol></div>
+      <div class="note" id="tip"></div>
+    </div>
+  </div>
+</div>
+<script>
+const $ = s => document.querySelector(s);
+/* ---------- keyboard (US MacBook layout) ---------- */
+const ROWS = [
+  [["esc","esc","fn w15"],["f1","F1","fn"],["f2","F2","fn"],["f3","F3","fn"],["f4","F4","fn"],["f5","F5","fn"],["f6","F6","fn"],["f7","F7","fn"],["f8","F8","fn"],["f9","F9","fn"],["f10","F10","fn"],["f11","F11","fn"],["f12","F12","fn"],["pwr","⏻","fn"]],
+  [["`","`","c"],..."1234567890".split("").map(c=>[c,c,"c"]),["-","-","c"],["=","=","c"],["delete","delete","r w15"]],
+  [["tab","tab","w15"],..."qwertyuiop".split("").map(c=>[c,c.toUpperCase(),"c"]),["[","[","c"],["]","]","c"],["\\","\\","c w15"]],
+  [["caps","caps lock","w15"],..."asdfghjkl".split("").map(c=>[c,c.toUpperCase(),"c"]),[";",";","c"],["'","'","c"],["return","return","r w22"]],
+  [["shift","shift","w22"],..."zxcvbnm".split("").map(c=>[c,c.toUpperCase(),"c"]),[",",",","c"],[".",".","c"],["/","/","c"],["shiftR","shift","r w28"]],
+  [["fn","fn",""],["ctrl","⌃ control",""],["alt","⌥ option",""],["meta","⌘ command","w15"],["space","","sp"],["metaR","⌘ command","w15"],["altR","⌥ option",""],"ARR"]
+];
+$("#kbd").innerHTML = ROWS.map(r => `<div class="kr">${r.map(k => k === "ARR"
+  ? `<div class="arrs"><div class="k arr up" data-k="up">▲</div><div class="k arr" data-k="left">◀</div><div class="k arr" data-k="down">▼</div><div class="k arr" data-k="right">▶</div></div>`
+  : `<div class="k ${k[2]}" data-k="${k[0]}">${k[1]}</div>`).join("")}</div>`).join("");
+const K = key => document.querySelector(`.k[data-k="${CSS.escape(key)}"]`);
+
+/* ---------- demos: events are {t ms, ...}. k:'meta' d:'down'|'up'. tp:'show1'|'show2'|'press'|'release'|'move'|'hide'. scr:html. say:text. s:step index ---------- */
+const SENT = "Always greet the client by name.";
+const row = sel => `<div class="win fnd"><div class="fl2"><div class="hd"><span>Name</span><span>Date Modified</span></div>${[["dont select me",0],["select me!",1],["dont select me",0],["select me!",1]].map(([t, ok], i) => `<div class="fr ${sel.includes(i) ? "sel" : ""}"><span>📄 ${t}</span><span>Today, 9:41 AM</span></div>`).join("")}</div></div>`;
+const fx = (names, sel = -1, edit = "", extra = "") => `<div class="win fnd"><div class="fl2">${names.map((n, i) => `<div class="fr ${sel === i ? "sel" : ""}"><span>📄 ${edit && sel === i ? `<span class="ed">${edit}</span>` : n}</span><span>Today, 9:41 AM</span></div>`).join("")}</div></div>${extra}`;
+const mn = (items, hi) => `<div class="menu m2">${items.map((t, i) => `<div class="${i === hi ? "h" : ""}">${t}</div>`).join("")}</div>`;
+const win = (inner) => `<div class="win">${inner}</div>`;
+const DEMOS = [
+ { id:"right", name:"Right-click", tip:"Two ways on a MacBook: click with <b>two fingers</b> on the trackpad, OR hold <b>⌃ Control</b> and click with one finger. Both open the same menu.",
+   steps:["Two-finger click: rest two fingers on the trackpad","Press down (click) with both fingers","Or: hold ⌃ Control and click with one finger"],
+   ev:[ {t:0,scr:win("📄 <b>Client list.txt</b><br>Right-click this file."),say:"Method 1: two fingers",s:0},
+        {t:600,tp:"show2"}, {t:1500,tp:"press",s:1,say:"Click down with two fingers"}, {t:1550,scr:win("📄 <b>Client list.txt</b>")+`<div class="menu"><div>Open</div><div>Copy</div><div>Rename</div><div>Move to Bin</div></div>`},
+        {t:2300,tp:"release"}, {t:2600,tp:"hide"}, {t:3000,scr:win("📄 <b>Client list.txt</b><br>Now the same thing with the keyboard."),say:"Method 2: Control + click",s:2},
+        {t:3600,k:"ctrl",d:"down"}, {t:4300,tp:"show1"}, {t:4900,tp:"press"}, {t:4950,scr:win("📄 <b>Client list.txt</b>")+`<div class="menu"><div>Open</div><div>Copy</div><div>Rename</div><div>Move to Bin</div></div>`},
+        {t:5700,tp:"release"}, {t:5900,k:"ctrl",d:"up"}, {t:6200,tp:"hide"}, {t:6800,end:1} ] },
+ { id:"click", name:"Click and double-click", tip:"Press the whole trackpad down (or just tap it). A double-click is <b>two quick presses</b>, about a third of a second apart.",
+   steps:["Rest one finger on the trackpad","Press once: click (selects)","Press twice quickly: double-click (opens)"],
+   ev:[ {t:0,scr:win("📁 <b>Training</b> folder"),say:"One finger",s:0},{t:500,tp:"show1"},
+        {t:1300,tp:"press",s:1,say:"Click"},{t:1450,tp:"release"},{t:1500,scr:win("📁 <b>Training</b> (selected)")},
+        {t:2500,tp:"press",s:2,say:"Double-click: click, click"},{t:2650,tp:"release"},{t:2850,tp:"press"},{t:3000,tp:"release"},{t:3050,scr:win("📂 <b>Training</b> is open!")},
+        {t:3900,tp:"hide"},{t:4400,end:1} ] },
+ { id:"drag", name:"Drag and drop", tip:"Press and <b>hold</b> the trackpad, slide your finger, then lift. Tip: you can also use a second finger to slide while one finger holds the click.",
+   steps:["Put a finger on the file","Press and hold the click","Slide to the folder","Let go to drop"],
+   ev:[ {t:0,scr:win("📄 Client list.txt &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 📁 Documents"),say:"Finger on the file",s:0},{t:500,tp:"show1",at:[30,60]},
+        {t:1200,tp:"press",s:1,say:"Press and HOLD"},{t:1900,tp:"move",at:[70,60],s:2,say:"Keep holding and slide"},
+        {t:2900,tp:"release",s:3,say:"Let go: dropped"},{t:3000,scr:win("📁 Documents (1 item)")},{t:3500,tp:"hide"},{t:4000,end:1} ] },
+ { id:"scroll", name:"Scroll", tip:"Slide <b>two fingers</b> up or down together. Sliding <b>up</b> moves the page <b>down</b>, like a phone.",
+   steps:["Rest two fingers lightly (do not press)","Slide both fingers up","The page scrolls down"],
+   ev:[ {t:0,scr:win("Contact 1<br>Contact 2<br>Contact 3<br>Contact 4"),say:"Two fingers",s:0},{t:500,tp:"show2",at:[50,95]},
+        {t:1300,tp:"move",at:[50,30],s:1,say:"Slide up"},{t:1500,scr:win("Contact 3<br>Contact 4<br>Contact 5<br>Contact 6"),s:2},{t:2000,scr:win("Contact 6<br>Contact 7<br>Contact 8<br>The end")},
+        {t:2600,tp:"hide"},{t:3200,end:1} ] },
+ { id:"all", name:"Select all ⌘A", tip:"Click inside the text first, then <b>⌘ + A</b>. Everything turns blue.",
+   steps:["Hold ⌘","Tap A","Let go"],
+   ev:[ {t:0,scr:win("Client: Santos Trading<br>Next call: Friday 10am"),say:"Click in the text, then:"},{t:800,k:"meta",d:"down",s:0,say:"Hold ⌘"},
+        {t:1700,k:"a",d:"down",s:1,say:"Tap A"},{t:1850,k:"a",d:"up"},{t:1900,scr:win(`<span class="hl">Client: Santos Trading<br>Next call: Friday 10am</span>`)},{t:2800,k:"meta",d:"up",s:2,say:"Let go"},{t:3500,end:1} ] },
+ { id:"multi", name:"Select some files", tip:"Hold <b>⌘ Command</b> and click each file you want. Keep holding ⌘ so the first one stays selected.",
+   steps:["Hold ⌘","Click the first 'select me!'","Click the other 'select me!' (keep holding ⌘)","Let go of ⌘"],
+   ev:[ {t:0,scr:row([]),say:"Pick only the 'select me!' files",s:0},{t:800,k:"meta",d:"down",s:0,say:"Hold ⌘"},{t:1300,tp:"show1"},
+        {t:1900,tp:"press",s:1,say:"Click the first 'select me!'"},{t:2050,tp:"release"},{t:2100,scr:row([1])},
+        {t:2900,tp:"press",s:2,say:"Click the other one"},{t:3050,tp:"release"},{t:3100,scr:row([1,3])},
+        {t:4000,k:"meta",d:"up",s:3,say:"Let go of ⌘"},{t:4200,tp:"hide"},{t:4900,end:1} ] },
+ { id:"newf", name:"New folder", tip:"Right-click on empty space inside the window (not on a file), then choose <b>New Folder</b>. Two fingers, or hold ⌃ Control and click.",
+   steps:["Two-finger click on empty space","Choose New Folder","Type a name (optional)"],
+   ev:[ {t:0,scr:fx(["Client list.txt","Notes.txt"]),say:"Empty space, not on a file",s:0},{t:500,tp:"show2"},{t:1400,tp:"press"},{t:1450,scr:fx(["Client list.txt","Notes.txt"],-1,"",mn(["New Folder","Get Info","Change Desktop Background"],0)),say:"Right-click menu",s:1},{t:1600,tp:"release"},
+        {t:2400,tp:"hide"},{t:2500,scr:`<div class="win fnd"><div class="fl2"><div class="fr"><span>📄 Client list.txt</span><span>Today, 9:41 AM</span></div><div class="fr"><span>📄 Notes.txt</span><span>Today, 9:41 AM</span></div><div class="fr sel"><span>📁 untitled folder</span><span>Today, 9:41 AM</span></div></div></div>`,say:"New folder made",s:2},{t:3800,end:1} ] },
+ { id:"rename", name:"Rename a file", tip:"Click the file once, press <b>return</b>, type the new name, press <b>return</b> again. Right-click and Rename works too.",
+   steps:["Click the file","Press return","Type the new name","Press return again"],
+   ev:[ {t:0,scr:fx(["Client list.txt","Notes.txt"]),say:"Click the file",s:0},{t:500,tp:"show1"},{t:1000,tp:"press"},{t:1150,tp:"release"},{t:1200,scr:fx(["Client list.txt","Notes.txt"],0)},{t:1600,tp:"hide"},
+        {t:2000,k:"return",d:"down",s:1,say:"Press return"},{t:2150,k:"return",d:"up"},{t:2200,scr:fx(["Client list.txt","Notes.txt"],0,"Client list.txt"),say:"The name is editable",s:2},
+        {t:3000,scr:fx(["Client list.txt","Notes.txt"],0,"Final list.txt"),say:"Type the new name"},
+        {t:4000,k:"return",d:"down",s:3,say:"Press return again"},{t:4150,k:"return",d:"up"},{t:4200,scr:fx(["Final list.txt","Notes.txt"],0)},{t:5000,end:1} ] },
+ { id:"prev", name:"Preview a file", tip:"Click the file once and press the <b>space bar</b> to peek inside without opening it. Press space again to close.",
+   steps:["Click the file","Press the space bar","Press space again to close"],
+   ev:[ {t:0,scr:fx(["Client list.txt","Notes.txt"]),say:"Click the file",s:0},{t:500,tp:"show1"},{t:1000,tp:"press"},{t:1150,tp:"release"},{t:1200,scr:fx(["Client list.txt","Notes.txt"],0)},{t:1600,tp:"hide"},
+        {t:2000,k:"space",d:"down",s:1,say:"Press the space bar"},{t:2150,k:"space",d:"up"},{t:2200,scr:`<div class="win fnd" style="text-align:center;padding:28px 0 8px"><div style="font-size:34px">📄</div>Client list.txt<br><span style="color:#789">Quick Look</span></div>`},
+        {t:3500,k:"space",d:"down",s:2,say:"Press space again to close"},{t:3650,k:"space",d:"up"},{t:3700,scr:fx(["Client list.txt","Notes.txt"],0)},{t:4400,end:1} ] },
+ { id:"del", name:"Delete a file", tip:"Click the file, then hold <b>⌘</b> and press <b>delete</b>. It goes to the Trash. Right-click and Move to Trash works too.",
+   steps:["Click the file","Hold ⌘","Press delete","Let go"],
+   ev:[ {t:0,scr:fx(["Client list.txt","old draft.txt","Notes.txt"]),say:"Click old draft.txt",s:0},{t:500,tp:"show1"},{t:1000,tp:"press"},{t:1150,tp:"release"},{t:1200,scr:fx(["Client list.txt","old draft.txt","Notes.txt"],1)},{t:1600,tp:"hide"},
+        {t:2000,k:"meta",d:"down",s:1,say:"Hold ⌘"},{t:2900,k:"delete",d:"down",s:2,say:"Press delete"},{t:3050,k:"delete",d:"up"},{t:3100,scr:fx(["Client list.txt","Notes.txt"])+`<div class="pop">Moved to Trash</div>`},
+        {t:3900,k:"meta",d:"up",s:3,say:"Let go"},{t:4500,end:1} ] },
+ { id:"zip", name:"Compress to zip", tip:"Right-click the file and choose <b>Compress</b>. You get a smaller <b>.zip</b> next to it, easy to send.",
+   steps:["Two-finger click on the file","Choose Compress","The .zip appears"],
+   ev:[ {t:0,scr:fx(["Client list.txt","Notes.txt"]),say:"Right-click the file",s:0},{t:500,tp:"show2"},{t:1400,tp:"press"},{t:1450,scr:fx(["Client list.txt","Notes.txt"],0,"",mn(["Copy","Rename","Compress “Client list.txt”","Move to Trash"],2)),s:1,say:"Choose Compress"},{t:1600,tp:"release"},
+        {t:2600,tp:"hide"},{t:2700,scr:`<div class="win fnd"><div class="fl2"><div class="fr"><span>📄 Client list.txt</span><span>Today, 9:41 AM</span></div><div class="fr"><span>📄 Notes.txt</span><span>Today, 9:41 AM</span></div><div class="fr sel"><span>🗜️ Client list.txt.zip</span><span>Today, 9:42 AM</span></div></div></div>`,s:2,say:"Zip file created"},{t:4000,end:1} ] },
+ { id:"undo", name:"Undo ⌘Z", tip:"Made a mistake? <b>⌘ + Z</b> undoes it. Tap Z again to undo more steps.",
+   steps:["Oops: the text got deleted","Hold ⌘","Tap Z: it comes back"],
+   ev:[ {t:0,scr:win("Client: Santos Trading<br>Next call: Friday 10am"),say:"You press delete by mistake...",s:0},{t:700,k:"delete",d:"down"},{t:850,k:"delete",d:"up"},{t:900,scr:win("<i>(empty)</i>")},
+        {t:1700,k:"meta",d:"down",s:1,say:"Hold ⌘"},{t:2500,k:"z",d:"down",s:2,say:"Tap Z"},{t:2650,k:"z",d:"up"},{t:2700,scr:win("Client: Santos Trading<br>Next call: Friday 10am")+`<div class="pop">Undone!</div>`},{t:3600,k:"meta",d:"up"},{t:4100,end:1} ] },
+ { id:"select", name:"Select text", tip:"Press and <b>hold</b> the trackpad at the start of the sentence, slide to the end, then let go. The text turns blue.",
+   steps:["Put a finger at the start of the sentence","Press and hold the click","Slide to the end","Let go"],
+   ev:[ {t:0,scr:win(SENT),say:"Finger at the start of the sentence",s:0},{t:500,tp:"show1",at:[28,55]},
+        {t:1300,tp:"press",s:1,say:"Press and HOLD"},{t:1900,tp:"move",at:[78,55],s:2,say:"Slide to the end"},{t:2100,scr:win(`<span class="hl">${SENT}</span>`)},
+        {t:3000,tp:"release",s:3,say:"Let go: it is selected"},{t:3700,tp:"hide"},{t:4200,end:1} ] },
+ { id:"cp", name:"Copy and paste", tip:"Hold <b>⌘ Command</b> (next to the space bar) and tap <b>C</b> to copy. Click inside the field, then <b>⌘ + V</b> to paste.",
+   steps:["Copy: hold ⌘, tap C","Click inside the field","Paste: hold ⌘, tap V"],
+   ev:[ {t:0,scr:win(`<span class="hl">${SENT}</span>`),say:"Copy: hold ⌘",s:0},{t:800,k:"meta",d:"down"},
+        {t:1600,k:"c",d:"down",say:"Tap C"},{t:1750,k:"c",d:"up"},{t:1800,scr:win(`<span class="hl">${SENT}</span>`)+`<div class="pop">Copied</div>`},{t:2500,k:"meta",d:"up"},
+        {t:3000,scr:win("To: client@example.com<br><b>Message:</b> |"),say:"Click inside the field",s:1},{t:3200,tp:"show1"},{t:3800,tp:"press"},{t:3950,tp:"release"},{t:4300,tp:"hide"},
+        {t:4700,k:"meta",d:"down",s:2,say:"Paste: hold ⌘"},{t:5500,k:"v",d:"down",say:"Tap V"},{t:5650,k:"v",d:"up"},{t:5700,scr:win(`To: client@example.com<br><b>Message:</b> ${SENT}`)},
+        {t:6400,k:"meta",d:"up"},{t:7000,end:1} ] },
+ { id:"close", name:"Close a window", tip:"The red dot at the top left of a window closes it. Yellow hides it, green makes it full screen.",
+   steps:["Move to the red dot at the top left","Click it"],
+   ev:[ {t:0,scr:win("Close me!"),say:"Find the red dot, top left",s:0},{t:500,tp:"show1",at:[45,40]},
+        {t:1500,tp:"move",at:[22,22]},{t:2500,tp:"press",s:1,say:"Click it"},{t:2650,tp:"release"},{t:2700,scr:`<div class="pop">Window closed</div>`},
+        {t:3400,tp:"hide"},{t:3900,end:1} ] }
+];
+
+/* ---------- player (time-driven so it can pause and slow down) ---------- */
+let cur = 0, el = 0, last = 0, idx = 0, raf = 0, paused = false, done = false;
+const tp = $("#tp"), fg = [$("#f1"), $("#f2")];
+function clearState(){ document.querySelectorAll(".k.down").forEach(k => k.classList.remove("down")); tp.classList.remove("press"); fg.forEach(f => f.classList.remove("on"));
+  document.querySelectorAll("#sl li").forEach(l => l.className = ""); $("#barf").style.width = "0"; }
+function load(i){ cancelAnimationFrame(raf); clearState(); cur = i; const D = DEMOS[i];
+  document.querySelectorAll("#tabs button").forEach((b, j) => b.classList.toggle("on", j === i));
+  $("#stt").textContent = D.name; $("#sl").innerHTML = D.steps.map(s => `<li>${s}</li>`).join("");
+  $("#scr").innerHTML = D.ev.find(e => e.scr).scr; $("#say").textContent = ""; $("#tip").innerHTML = "💡 " + D.tip;
+  document.querySelectorAll(".k.hint").forEach(k => k.classList.remove("hint"));
+  [...new Set(D.ev.filter(e => e.k).map(e => e.k))].forEach(h => { const k = K(h); if (k) k.classList.add("hint"); });
+  el = 0; idx = 0; paused = false; done = false; $("#play").textContent = "⏸ Pause"; last = performance.now(); raf = requestAnimationFrame(tick); }
+function place(at, n){ const p = at || [50, 60]; if (n === 2) { fg[0].style.left = (p[0] - 6) + "%"; fg[1].style.left = (p[0] + 6) + "%"; fg[0].style.top = fg[1].style.top = p[1] + "%"; } else { fg[0].style.left = p[0] + "%"; fg[0].style.top = p[1] + "%"; } }
+function run(e){
+  if (e.scr) $("#scr").innerHTML = e.scr;
+  if (e.say) $("#say").textContent = e.say;
+  if (e.s != null) document.querySelectorAll("#sl li").forEach((l, j) => l.className = j < e.s ? "done" : j === e.s ? "on" : "");
+  if (e.k) { const k = K(e.k); if (k) k.classList.toggle("down", e.d === "down"); }
+  if (e.tp === "show1") { place(e.at, 1); fg[0].classList.add("on"); fg[1].classList.remove("on"); }
+  if (e.tp === "show2") { place(e.at, 2); fg[0].classList.add("on"); fg[1].classList.add("on"); }
+  if (e.tp === "move") { place(e.at, fg[1].classList.contains("on") ? 2 : 1); }
+  if (e.tp === "press") tp.classList.add("press");
+  if (e.tp === "release") tp.classList.remove("press");
+  if (e.tp === "hide") { fg.forEach(f => f.classList.remove("on")); tp.classList.remove("press"); }
+  if (e.end) { done = true; $("#play").textContent = "↻ Replay"; document.querySelectorAll("#sl li").forEach(l => l.className = "done"); }
+}
+function tick(now){
+  if (!paused && !done) { el += (now - last) * ($("#slow").checked ? 0.5 : 1); }
+  last = now; const ev = DEMOS[cur].ev, total = ev[ev.length - 1].t;
+  while (idx < ev.length && ev[idx].t <= el) run(ev[idx++]);
+  $("#barf").style.width = Math.min(100, el / total * 100) + "%";
+  raf = requestAnimationFrame(tick); }
+$("#tabs").innerHTML = DEMOS.map((d, i) => `<button data-i="${i}">${d.name}</button>`).join("");
+$("#tabs").addEventListener("click", e => { const b = e.target.closest("button"); if (b) load(+b.dataset.i); });
+$("#play").onclick = () => { if (done) { load(cur); return; } paused = !paused; $("#play").textContent = paused ? "▶ Play" : "⏸ Pause"; };
+if (new URLSearchParams(location.search).get("embed")) document.body.classList.add("embed");
+const q = new URLSearchParams(location.search).get("d"); load(Math.max(0, DEMOS.findIndex(d => d.id === q)));
+</script>
+</body>
+</html>
