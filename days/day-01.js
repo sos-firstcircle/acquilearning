@@ -11,5 +11,8 @@ LMS_DAY_DEFS[1] = {
     { label: "Bookmarks.html",      href: "downloads/Bookmarks.html",     dl: true, download: "Bookmarks.html" },
     { label: "Apps Overview.pdf",   href: "downloads/Apps Overview.pdf",  dl: true }
   ],
-  exam: { id: "d1-exam-responsible-selling", label: "Foundations of Responsible Selling / Code of Conduct", href: "lessons/d01-exam-responsible-selling.html", kind: "lms", passing: 100 }
+  exams: [
+    { id: "d1-mac-basics-game", label: "Mac Basics Challenge", href: "sims/mac-basics-game.html", kind: "lms", passing: 100 },
+    { id: "d1-exam-responsible-selling", label: "Foundations of Responsible Selling / Code of Conduct", href: "lessons/d01-exam-responsible-selling.html", kind: "lms", passing: 100 }
+  ]
 };
