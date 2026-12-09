@@ -400,7 +400,7 @@ window.LMS_CONFIG = {
     },
     /** Admin only: sign-ins and first visits of the day (Logins tab) as [time, email, "signin"|"active"]; with sims, every Sim log row too. */
     adminTracking(sims){ return send("adminTracking", { sims:!!sims }, { retry:true }); },
-    teamSims(logins){ return send("teamSims", { logins:!!logins }, { retry:true }); },   // Team Leads: their teams' sim activity (Grades > Simulations), or with logins=true their logins (Sessions)
+    teamSims(logins, full){ return send("teamSims", { logins:!!logins, full:!!full }, { retry:true }); },   // Team Leads: their teams' sim activity (Grades > Simulations), or with logins=true their logins (Sessions)
     isTeamLead(){ return LMS.hasAccess("team lead"); },
     /** Admin only: every old hub Yes/No reply (Sessions tab; from before replies moved to Google Calendar). */
     adminRsvps(){ return send("adminRsvps", {}, { retry:true }); },

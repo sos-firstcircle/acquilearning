@@ -214,18 +214,31 @@ const SIMV = "__sims";
 let LASTB = [], SIMDATA = null, SIMTEAM = "", SIMQ = "", SIMSHOWHID = false;
 /* Team Leads (Access "Team Lead", not admins): only this Simulations view, for the people in the teams they lead (teamSims in Code.gs), plus My grades. */
 const TL = !LMS.isAdmin() && !!(LMS.isTeamLead && LMS.isTeamLead());
-const tlSelect = sel => `<select id="bf" aria-label="View"><option value="${SIMV}" ${sel === SIMV ? "selected" : ""}>Simulations</option><option value="__mine" ${sel === "__mine" ? "selected" : ""}>My grades</option></select>`;
-const tlWire = () => { const b = $("bf"); if (b) b.onchange = () => b.value === "__mine" ? loadMine() : renderSims(); };
-const bfSelect = (batches, sel) => `<select id="bf" aria-label="Batch"><option value="">All batches</option><option value="${SIMV}" ${sel === SIMV ? "selected" : ""}>Simulations (everyone)</option>${batches.map(b=>`<option value="${esc(b)}" ${b===sel?"selected":""}>Batch ${esc(b)}</option>`).join("")}</select>`;
+/* Team Leads see the same Grades page, read-only, for the people in the teams they lead: All batches (their whole team), Simulations, each batch, and My grades. */
+let TLSET = null, TLV = "";   // TLSET: their people (emails); TLV: the view to open once their data is loaded
+const curV = () => $("bf") ? $("bf").value : TLV;
+const tlSelect = sel => bfSelect(LASTB, sel);
+const tlWire = () => { const b = $("bf"); if (b) b.onchange = () => b.value === "__mine" ? loadMine() : TLSET ? render() : loadTeam(b.value); };
+async function loadTeam(view){
+  TLV = view || ""; $("app").innerHTML = '<h1>Grades</h1><p class="muted">Loading your team\'s grades…</p>';
+  const r = await LMS.teamSims(false, true).catch(() => null);
+  if (!r || !r.ok) { $("app").innerHTML = `<h1>Grades</h1><div class="bar" style="margin-top:0">${tlSelect("__mine")}</div><p class="muted">Couldn't load your team's grades${r && r.error === "not-lead" ? " (you aren't set as a team's Lead in Settings > Teams)" : ""}.</p>`; tlWire(); return; }
+  TLSET = new Set((r.people || []).map(p => String(p.email).toLowerCase()));
+  DATA = { grades: r.grades || [], progress: r.progress || [], manual: r.manual || [], retakes: r.retakes || [], people: r.people || [], batchList: r.batchList || [] };
+  SIMDATA = { sims: r.sims || [] }; await LMS.loadSettings().catch(() => {});
+  render(); TLV = "";
+}
+const bfSelect = (batches, sel) => `<select id="bf" aria-label="Batch"><option value="">${TL ? "All batches (my team)" : "All batches"}</option><option value="${SIMV}" ${sel === SIMV ? "selected" : ""}>${TL ? "Simulations (my team)" : "Simulations (everyone)"}</option>${batches.map(b=>`<option value="${esc(b)}" ${b===sel?"selected":""}>Batch ${esc(b)}</option>`).join("")}${TL ? `<option value="__mine" ${sel === "__mine" ? "selected" : ""}>My grades</option>` : ""}</select>`;
 async function renderSims(){
   const top = `<div class="top"><div><h1>Grades</h1><p class="muted">${TL ? "Simulations: the people in your team. Practice is logged, not graded." : "Simulations: everyone who uses the sims, any batch or none. Practice is logged, not graded."}</p></div></div>
     <div class="bar"><button class="btn sm" id="refresh">Refresh</button>${TL ? tlSelect(SIMV) : bfSelect(LASTB, SIMV)}<span id="tmSlot"></span></div>`;
-  const wire = () => { if (TL) { tlWire(); $("refresh").onclick = () => { SIMDATA = null; renderSims(); }; return; } $("bf").onchange = render; $("refresh").onclick = () => { SIMDATA = null; load(sessionStorage.getItem("amhub.adminpc") || "").then(() => { if ($("bf")) { $("bf").value = SIMV; render(); } }); }; };
+  const wire = () => { if (TL) { tlWire(); $("refresh").onclick = () => { TLSET = null; loadTeam(SIMV); }; return; } $("bf").onchange = render; $("refresh").onclick = () => { SIMDATA = null; load(sessionStorage.getItem("amhub.adminpc") || "").then(() => { if ($("bf")) { $("bf").value = SIMV; render(); } }); }; };
   if (!SIMDATA) {
     $("app").innerHTML = top + '<p class="muted">Loading the Sim log…</p>'; wire();
-    const r = await (TL ? LMS.teamSims() : LMS.adminTracking(true)).catch(() => null);
+    if (TL) return loadTeam(SIMV);
+    const r = await LMS.adminTracking(true).catch(() => null);
     if (!r || !r.ok) { $("app").innerHTML = top + '<p class="muted">Couldn\'t load the Sim log. Code.gs may need redeploying.</p>'; wire(); return; }
-    SIMDATA = r; if (TL) DATA = { people: r.people || [], grades: r.grades || [], progress: r.progress || [] }; await LMS.loadSettings().catch(() => {});
+    SIMDATA = r; await LMS.loadSettings().catch(() => {});
     if (!$("bf") || $("bf").value !== SIMV) return;
   }
   const lc = v => String(v || "").toLowerCase(), bn = v => (v === "" || v == null) ? "" : String(v).replace(/^'/, "").padStart(6, "0");
@@ -319,12 +332,13 @@ function render(){
   const PB = {}; (DATA.people || []).forEach(p => { if (p.active && p.batch && !(p.access || []).some(a => /^admin$/i.test(a))) PB[String(p.email).toLowerCase()] = bn(p.batch); });   // People tab (Settings)
   const bOf = e => LMS.batchOf(e) || PB[e] || (g.find(r => r.Email === e && r.Batch) || {}).Batch || "";
   const R = LMS.roster(), admins = R.admins.map(a=>a.toLowerCase());
-  const allLearners = [...new Set([ ...R.learners.map(e=>e.toLowerCase()), ...Object.keys(PB), ...g.map(r=>r.Email) ])].filter(e => !admins.includes(e));
-  const batches = [...new Set([ ...Object.keys(R.batches), ...(DATA.batchList || []).map(bn), ...Object.values(PB), ...g.map(r => r.Batch).filter(Boolean) ])].sort();   // roster.js, Batches/People tabs, and any in the Grades tab
+  const allLearners = [...new Set([ ...R.learners.map(e=>e.toLowerCase()), ...Object.keys(PB), ...g.map(r=>r.Email) ])].filter(e => !admins.includes(e) && (!TL || TLSET.has(e.replace(/\+[^@]*@/, "@"))));
+  const batches = TL ? [...new Set(allLearners.map(bOf).filter(Boolean))].sort() : [...new Set([ ...Object.keys(R.batches), ...(DATA.batchList || []).map(bn), ...Object.values(PB), ...g.map(r => r.Batch).filter(Boolean) ])].sort();   // roster.js, Batches/People tabs, and any in the Grades tab
   const keepIx = $("ix") ? $("ix").value : "", keepSort = $("isort") ? $("isort").value : "order";
-  if ($("bf") && $("bf").value === SIMV) return renderSims();
   LASTB = batches;
-  const batchSel = $("bf") ? $("bf").value : "", keepQ = $("q") ? $("q").value : "", keepEx = $("ex") ? $("ex").value : "";
+  if (curV() === SIMV) return renderSims();
+  if (curV() === "__mine") return loadMine();
+  const batchSel = TL && !batches.includes(curV()) ? "" : curV(), keepQ = $("q") ? $("q").value : "", keepEx = $("ex") ? $("ex").value : "";
   const learners = allLearners.filter(e => !batchSel || bOf(e) === batchSel);
   const exams = [...new Set(g.map(r=>r["Exam ID"]))];
   const prog = {}; DATA.progress.forEach(r => { const e=String(r.Email||"").toLowerCase(); (prog[e] = prog[e] || new Set()).add(r["Item ID"]); });
@@ -352,7 +366,7 @@ function render(){
   const decide = e => { const rs = PROD.map(x => best[e+"|"+x]).filter(Boolean);
     return rs.some(okRow) ? { k:"pass", t:"Proceed to Week 2" } : rs.length === PROD.length ? { k:"fail", t:"Do not proceed" } : { k:"none", t:"Pending (" + rs.length + " of " + PROD.length + " taken)" }; };
   const mText = r => r ? (r.Overall || "Graded") : "";
-  const mPill = (id, r) => { if (!r) return '<span class="pill none">—</span>'; return `<button class="pill ${mClass(id, r.Overall)}" ${batchSel ? "" : 'disabled title="Pick a batch at the top first to open this in Manual grading"'} data-medit="${esc(r.Email)}|${esc(id)}" ${batchSel ? 'title="Open in Manual grading"' : ""} style="border:0;cursor:${batchSel ? "pointer" : "default"};${batchSel ? "" : "opacity:.45;filter:grayscale(1);"}font:inherit;font-weight:600;font-size:13px">${esc(mText(r))}</button>`; };
+  const mPill = (id, r) => { if (!r) return '<span class="pill none">—</span>'; if (TL) return `<span class="pill ${mClass(id, r.Overall)}">${esc(r.Overall || "Graded")}</span>`; return `<button class="pill ${mClass(id, r.Overall)}" ${batchSel ? "" : 'disabled title="Pick a batch at the top first to open this in Manual grading"'} data-medit="${esc(r.Email)}|${esc(id)}" ${batchSel ? 'title="Open in Manual grading"' : ""} style="border:0;cursor:${batchSel ? "pointer" : "default"};${batchSel ? "" : "opacity:.45;filter:grayscale(1);"}font:inherit;font-weight:600;font-size:13px">${esc(mText(r))}</button>`; };
   /* Extra attempts (Retakes tab): admins give one more try at one exam to someone who can't retake. Latest open one per person + exam. */
   const openRk = {}; (DATA.retakes || []).forEach(r => { if (!r.Used && !/^y/i.test(String(r.Cancelled || ""))) openRk[String(r.Email).toLowerCase() + "|" + r["Exam ID"]] = r; });
   const retakeBatch = b => (LMS.config.multiAttempt || []).includes(b) || (DATA.retakeBatches || []).includes(b);
@@ -384,13 +398,13 @@ function render(){
     <div class="scroll"><table class="tbl"><thead><tr><th>Onboardee</th><th>Batch</th>${cols.map(x=>x===DEC?'<th title="All product exams failed = do not proceed. At least one passed = proceed to Week 2.">Decision</th>':`<th>${esc(nice(x))}</th>`).join("")}<th title="The latest day where they ticked a task or took an exam.">Latest Day Progress</th><th>Tasks done</th></tr></thead><tbody id="sumBody"></tbody></table></div><div id="sumPg"></div>
 
 
-    <h2 class="sec">Manual grading</h2>
+    ${TL ? "" : `<h2 class="sec">Manual grading</h2>
     <p class="muted small" style="margin:0 0 10px">Trainer-graded requirements, like the 1:1 call simulations. Saved to the Sheet's Manual tab. Admins see all. An AM sees their own in My grades only when the Visible to AMs switch for their batch is on (green). To see the switch, pick a batch at the top. Saving again keeps the old version and shows the newest.</p>
     ${!MAN.length ? '<p class="muted">No manual requirements yet (exams/manual-rubrics.js).</p>' : !batchSel ? '<p class="muted">Pick a batch at the top to grade or see manual requirements.</p>' : `<div class="bar" style="margin-top:0"><select id="mr" aria-label="Requirement"><option value="">Pick a requirement</option>${MAN.map(m => `<option value="${esc(m.id)}">${esc(m.title)}</option>`).join("")}<option value="__reset">Graded exam reset</option></select>
       <select id="mp" aria-label="Onboardee"><option value="">Pick an onboardee</option>${learners.map(e => `<option value="${esc(e)}">${esc(nameOf(e))}${batchSel ? "" : " (" + esc(bOf(e) || "no batch") + ")"}</option>`).join("")}</select>
 </div>
     <div class="vis" id="mvis"></div>
-    <div id="mform"></div><div id="mlist" style="margin-top:14px"></div>`}
+    <div id="mform"></div><div id="mlist" style="margin-top:14px"></div>`}`}
 
     <h2 class="sec">Overall</h2><p class="muted small" style="margin:0 0 10px">Average best score per exam for the selected batch. The dark line is the pass mark.</p>
     <div id="overall"></div>
@@ -402,7 +416,7 @@ function render(){
 
     <h2 class="sec">Every attempt</h2>
     <div class="bar"><input id="q" type="search" placeholder="Search name or email" aria-label="Search"><select id="ex" aria-label="Exam"><option value="">All exams</option>${exams.map(x=>`<option value="${esc(x)}">${esc(nice(x))}</option>`).join("")}</select>
-      ${batchSel ? '<button class="btn sm" id="fixnotes" title="Rewrites the Details (notes) cell of this batch in the Grades tab so the mistakes follow the exam order. Scores are not changed.">Update notes in Sheet</button><span class="small muted" id="fixmsg"></span>' : ""}</div>
+      ${batchSel && !TL ? '<button class="btn sm" id="fixnotes" title="Rewrites the Details (notes) cell of this batch in the Grades tab so the mistakes follow the exam order. Scores are not changed.">Update notes in Sheet</button><span class="small muted" id="fixmsg"></span>' : ""}</div>
     <p class="muted small" style="margin:-8px 0 10px">Notes list the mistakes by item number in exam order (the same Q numbers as Per question above).</p>
     <div class="scroll"><table class="tbl"><thead><tr><th>When</th><th>Onboardee</th><th>Batch</th><th>Exam</th><th>Attempt</th><th>Score</th><th>Result</th><th>Notes</th></tr></thead><tbody id="rows"></tbody></table></div><div id="rowsPg"></div>`;
   const pgDef = batchSel ? Math.max(10, learners.length) : 10;   // no batch: 10 rows; a batch: the whole batch on one page
@@ -629,11 +643,11 @@ function render(){
     if ($("mr")) { $("mr").value = id; if (![...$("mp").options].some(o => o.value === em)) $("mp").insertAdjacentHTML("beforeend", `<option value="${esc(em)}">${esc(nameOf(em))}</option>`); $("mp").value = em; mDraw(); $("mr").scrollIntoView({ behavior: "smooth", block: "center" }); } });
   if ([...$("ix").options].some(o => o.value === keepIx)) $("ix").value = keepIx; $("isort").value = keepSort;
   $("ix").onchange = drawItems; $("isort").onchange = drawItems; drawItems();
-  $("bf").onchange = render;
+  if (TL) tlWire(); else $("bf").onchange = render;
   const fname = ext => "grades-summary-" + (batchSel ? "batch-" + batchSel : "all-batches") + "-" + new Date().toLocaleDateString("en-CA") + "." + ext;
   $("dlcsv").onclick = () => saveFile(new Blob([toCsv(sumRows())], { type: "text/csv;charset=utf-8" }), fname("csv"));
   $("dlxlsx").onclick = () => saveFile(toXlsx(sumRows(), "Grades summary"), fname("xlsx"));
-  $("refresh").onclick = () => load(sessionStorage.getItem("amhub.adminpc") || "");
+  $("refresh").onclick = () => TL ? (TLSET = null, loadTeam(batchSel)) : load(sessionStorage.getItem("amhub.adminpc") || "");
 }
 
 /* ---------- A trainee's own grades ---------- */
@@ -672,7 +686,7 @@ function drawMine(grades, note, retry){
 if (LMS.requireSignIn()) {
   renderSide("grades");
   if (!LMS.config.backendUrl) { $("app").innerHTML = '<h1>Grades</h1><p class="muted">The Google Sheet isn\'t connected yet (backendUrl in shared/lms.js).</p>'; }
-  else if (TL) { renderSims(); }   // Team Leads: their team's Simulations view first
+  else if (TL) { loadTeam(""); }   // Team Leads: the Grades page for their team (All batches first), read-only
   else if (!LMS.isAdmin()) { loadMine(); }
   else { let pc=""; try { pc = sessionStorage.getItem("amhub.adminpc") || ""; } catch(e){} load(pc); }
 }

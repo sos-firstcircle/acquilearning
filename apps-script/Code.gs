@@ -333,6 +333,8 @@ function doPost(e) {
       const ppl = people_(), out = [], set = {};
       Object.keys(ppl).forEach(function (e) { const pr = ppl[e]; if (pr.active && teams.indexOf(pr.team) !== -1 && e !== String(user.email).toLowerCase() && !isAdmin_(e)) { out.push({ email: e, name: pr.name, team: pr.team, batch: pr.batch, access: pr.access, active: true }); set[e] = 1; } });
       const mineRow = function (r) { return !!set[String(r.Email || "").toLowerCase().replace(/\+[^@]*@/, "@")]; };
+      if (p.full) return json_({ ok: true, teams: teams, people: out, sims: readRows_(SIMLOG_SHEET).filter(mineRow),   // Grades page (read-only) for their team: same data as adminData, only their people
+        grades: readRows_(GRADES_SHEET).filter(mineRow), progress: readRows_(PROGRESS_SHEET).filter(mineRow), manual: readRows_(MANUAL_SHEET).filter(mineRow), retakes: readRows_(RETAKES_SHEET).filter(mineRow), batchList: batches_().map(function (b) { return b.batch; }) });
       if (p.logins) return json_({ ok: true, teams: teams, people: out,   // Sessions > Login tracker for their team (same shape as adminTracking)
         logins: readRows_(LOGINS_SHEET).filter(mineRow).map(function (r) { return [r.Timestamp, String(r.Email || "").toLowerCase(), r.Type === "Active" ? "active" : r.Type === "Visit" ? "visit" : "signin", r.Name === "Google sign-in" ? "" : String(r.Name || "")]; }) });
       return json_({ ok: true, teams: teams, people: out, sims: readRows_(SIMLOG_SHEET).filter(mineRow),
