@@ -34,12 +34,11 @@ window.LMS_DAY_DEFS = {};
    A number = that day shows the content of another day (same task and exam ids, so progress carries over).
    hold: "message" = locked for this batch with that message until the line is removed. */
 window.LMS_DAY_SHIFT = {
-  "120726": {   // Dec 7, 2026 batch: Dec 8 is a holiday, so Days 2-5 move one day later. Week 2 is locked for now.
+  "120726": {   // Dec 7, 2026 batch: Dec 8 is a holiday, so Days 2-5 move one day later.
     2: { title: "Immaculate Conception Day", brief: "Holiday: no training today. Please message your training manager about what to expect.", exams: [], materials: [],
          tasks: [ { id: "d2h-message-reyster", label: "Message " + LMS.setting("trainer", "Reyster") + " (Training Manager) about what to expect" } ] },
     3: 2, 4: { from: 3, title: "FC Connect Platform" }, 5: 4,
-    6: { from: 5, hold: "Week 2 opens soon." },
-    7: { hold: "Week 2 opens soon." }, 8: { hold: "Week 2 opens soon." }, 9: { hold: "Week 2 opens soon." }, 10: { hold: "Week 2 opens soon." }
+    6: 5   // Day 7 onward: same as the 11/23 batch (Week 2 unlocked Dec 11)
   }
 };
 window.LMS_PLANS = {
